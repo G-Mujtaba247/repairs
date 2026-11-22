@@ -160,7 +160,7 @@ const Contact = () => {
                                         </div>
                                         <div>
                                             <h3 className="font-semibold text-lg">Email Us</h3>
-                                            <a className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline" href={`mailto:${contactUs.email}`}>{contactUs.email}</a>
+                                            <a className="inline-flex min-h-11 items-center text-muted-foreground underline-offset-4 hover:text-foreground hover:underline" href={`mailto:${contactUs.email}`}>{contactUs.email}</a>
                                         </div>
                                     </CardContent>
                                 </Card>
@@ -174,7 +174,7 @@ const Contact = () => {
                                         </div>
                                         <div>
                                             <h3 className="font-semibold text-lg">Call Us</h3>
-                                            <a className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline" href={`tel:${contactUs.phone}`}>{contactUs.phone}</a>
+                                            <a className="inline-flex min-h-11 items-center text-muted-foreground underline-offset-4 hover:text-foreground hover:underline" href={`tel:${contactUs.phone}`}>{contactUs.phone}</a>
                                         </div>
                                     </CardContent>
                                 </Card>
@@ -204,15 +204,15 @@ const Contact = () => {
                                 { emailMessage &&
                                 <Alert>
                                     <CheckCircle2Icon />
-                                    <AlertTitle>Booking has been submitted successfully</AlertTitle>
+                                    <AlertTitle>Repair request submitted</AlertTitle>
                                     <AlertDescription>
                                     {emailMessage}
                                     </AlertDescription>
                                 </Alert>
                                 }
-                                <CardTitle className="text-2xl">Request a Service</CardTitle>
+                                <CardTitle className="text-2xl">Request a repair</CardTitle>
                                 <CardDescription>
-                                    Fill out the form below and we'll get back to you to confirm your appointment.
+                                    Complete the form to send your repair details.
                                 </CardDescription>
                             </CardHeader>
                             <CardContent>
@@ -274,7 +274,7 @@ const Contact = () => {
                                         {errors.message && <p id="message-error" className="text-sm text-destructive" role="alert">{errors.message.message}</p>}
                                     </div>
                                     <Button type="submit" className="min-h-11 w-full md:w-auto" disabled={loading}>
-                                        <Send className="mr-2 h-4 w-4" /> Book Appointment
+                                        <Send className="mr-2 h-4 w-4" /> {contactContent.submitLabel}
                                     </Button>
                                 </form>
                             </CardContent>
@@ -310,8 +310,8 @@ const Contact = () => {
                         {contactUs.map && (
                         <div className="space-y-6">
                             <div>
-                                <h2 className="text-3xl font-bold tracking-tight mb-4">Find Us on Map</h2>
-                                <p className="text-muted-foreground">{contactUs.address || contactContent.locationTitle}</p>
+                                <h2 className="text-3xl font-bold tracking-tight mb-4">{contactContent.locationTitle}</h2>
+                                <p className="text-muted-foreground">{contactUs.address}</p>
                             </div>
                             <div className="h-[320px] w-full overflow-hidden rounded-xl border border-border shadow-sm sm:h-[400px]">
                                 <iframe

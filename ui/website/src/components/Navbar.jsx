@@ -2,22 +2,16 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router';
 import { ChevronRight, LayoutDashboard, LogIn, LogOut, Menu, Wrench, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { brand } from '../data/siteContent';
+import { brand, navigation } from '../data/siteContent';
 import ThemeToggle from './ui/ThemeToggle';
-
-const NAV_LINKS = [
-  { to: '/', label: 'Home', exact: true },
-  { to: '/find-technician', label: 'Find Technicians' },
-  { to: '/about', label: 'About' },
-  { to: '/contact', label: 'Contact' },
-];
 
 const Navbar = () => {
   const { isLoggedIn, isTechnician, user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [open, setOpen] = useState(false);
+  const [openPath, setOpenPath] = useState(null);
   const [scrolled, setScrolled] = useState(false);
+  const menuOpen = openPath === location.pathname;
   const dashboardPath = isTechnician ? '/technician-dashboard' : '/customer-dashboard';
 
   useEffect(() => {
@@ -26,11 +20,9 @@ const Navbar = () => {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  useEffect(() => setOpen(false), [location.pathname]);
-
   const handleLogout = () => {
     logout();
-    setOpen(false);
+    setOpenPath(null);
     navigate('/');
   };
 
@@ -61,7 +53,7 @@ const Navbar = () => {
         >
           <Link
             to="/"
-            className="group flex shrink-0 items-center gap-2"
+            className="group flex min-h-11 shrink-0 items-center gap-2"
             aria-label={`${brand.name} — go to homepage`}
           >
             <span className="rounded-lg bg-primary p-1.5 text-primary-foreground transition-colors group-hover:bg-primary/90">
@@ -71,7 +63,7 @@ const Navbar = () => {
           </Link>
 
           <ul className="hidden items-center gap-1 md:flex">
-            {NAV_LINKS.map(({ to, label, exact }) => (
+            {navigation.map(({ to, label, exact }) => (
               <li key={to}>
                 <NavLink to={to} end={exact} className={linkClass}>{label}</NavLink>
               </li>
@@ -109,25 +101,25 @@ const Navbar = () => {
             <ThemeToggle />
             <button
               type="button"
-              onClick={() => setOpen(value => !value)}
-              aria-label={open ? 'Close menu' : 'Open menu'}
-              aria-expanded={open}
+              onClick={() => setOpenPath(menuOpen ? null : location.pathname)}
+              aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={menuOpen}
               aria-controls="mobile-menu"
               className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-accent"
             >
-              {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+              {menuOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
             </button>
           </div>
         </nav>
 
-        {open && (
+        {menuOpen && (
           <nav
             id="mobile-menu"
             className="space-y-1 border-t border-border bg-background/95 px-4 pb-4 pt-2 backdrop-blur-md md:hidden"
             aria-label="Mobile navigation"
           >
-            {NAV_LINKS.map(({ to, label, exact }) => (
-              <NavLink key={to} to={to} end={exact} className={linkClass}>{label}</NavLink>
+            {navigation.map(({ to, label, exact }) => (
+              <NavLink key={to} to={to} end={exact} onClick={() => setOpenPath(null)} className={linkClass}>{label}</NavLink>
             ))}
             <div className="mt-3 space-y-1 border-t border-border pt-3">
               {isLoggedIn ? (

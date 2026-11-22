@@ -120,6 +120,7 @@ const Home = () => {
                   title={category.name}
                   description={category.description}
                   issues={category.issues}
+                  requestLabel={homeContent.services.requestLabel}
                   onBook={handleBookService}
                 />
               ))}
@@ -128,22 +129,22 @@ const Home = () => {
         </section>
 
         <HowItWorksSection content={homeContent.process} />
-        <FAQSection faqs={homeContent.faqs} />
+        <FAQSection title={homeContent.faqTitle} faqs={homeContent.faqs} />
 
         <section className="bg-primary px-4 py-16 text-primary-foreground sm:px-6 lg:px-8">
           <div className="mx-auto max-w-4xl text-center">
             <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
-              Ready to describe your repair?
+              {homeContent.finalCta.title}
             </h2>
             <p className="mx-auto mt-4 max-w-2xl text-lg text-primary-foreground/85">
-              Start with a repair category and share the details needed for your request.
+              {homeContent.finalCta.description}
             </p>
             <button
               type="button"
               onClick={handleBookService}
               className="mt-8 inline-flex min-h-11 items-center justify-center rounded-lg bg-background px-6 py-3 font-semibold text-foreground transition-colors hover:bg-background/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
             >
-              Request a repair
+              {homeContent.finalCta.action}
             </button>
           </div>
         </section>

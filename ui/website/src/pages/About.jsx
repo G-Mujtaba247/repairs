@@ -8,7 +8,7 @@ import { ABOUTUS_DETAIL } from '../resources/server_apis';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/Skeleton';
+import Skeleton from '@/components/ui/Skeleton';
 
 const About = () => {
   const [about, setAbout] = useState(null);
@@ -50,7 +50,7 @@ const About = () => {
       <div className="bg-background text-foreground">
         <section className="bg-gradient-to-br from-primary/5 via-background to-primary/10 px-4 py-16 text-center dark:from-background dark:via-background dark:to-background sm:py-20">
           <div className="mx-auto max-w-4xl">
-            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">About RepairHub</p>
+            <p className="text-sm font-semibold uppercase tracking-[0.16em] text-primary">{aboutContent.eyebrow}</p>
             <h1 className="mt-4 text-4xl font-bold tracking-tight text-foreground sm:text-5xl">
               {aboutContent.title}
             </h1>

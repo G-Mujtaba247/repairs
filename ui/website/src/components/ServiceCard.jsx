@@ -1,4 +1,4 @@
-const ServiceCard = ({ icon, title, description, issues = [], onBook }) => {
+const ServiceCard = ({ icon, title, description, issues = [], requestLabel, onBook }) => {
   return (
     <article className="flex h-full flex-col rounded-xl border border-border bg-card p-6 shadow-sm transition-shadow hover:shadow-lg">
       <div className="mb-4 text-4xl" aria-hidden="true">{icon}</div>
@@ -22,7 +22,7 @@ const ServiceCard = ({ icon, title, description, issues = [], onBook }) => {
         onClick={onBook}
         className="mt-auto min-h-11 w-full rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
-        Request this service
+        {requestLabel}
       </button>
     </article>
   );

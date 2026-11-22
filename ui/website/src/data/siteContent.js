@@ -3,6 +3,35 @@ export const brand = {
   description: 'Browse repair categories, search technician profiles, and send a repair request.',
 };
 
+export const navigation = [
+  { to: '/', label: 'Home', exact: true },
+  { to: '/find-technician', label: 'Find Technicians' },
+  { to: '/about', label: 'About' },
+  { to: '/contact', label: 'Contact' },
+];
+
+export const footerGroups = [
+  {
+    title: 'Services',
+    links: [
+      { to: '/find-technician', label: 'Find a technician' },
+      { to: '/technician-register', label: 'Become a technician' },
+      { to: '/contact', label: 'Request a repair' },
+    ],
+  },
+  {
+    title: 'Company',
+    links: [
+      { to: '/about', label: 'About' },
+      { to: '/contact', label: 'Contact' },
+    ],
+  },
+  {
+    title: 'Account',
+    links: [{ to: '/auth', label: 'Sign in' }],
+  },
+];
+
 export const homeContent = {
   hero: {
     title: 'Find the right help for your repair',
@@ -13,6 +42,13 @@ export const homeContent = {
   services: {
     title: 'What do you need repaired?',
     description: 'Choose a category to see common issues and start a repair request.',
+    requestLabel: 'Request this service',
+  },
+  faqTitle: 'Frequently asked questions',
+  finalCta: {
+    title: 'Ready to describe your repair?',
+    description: 'Start with a repair category and share the details needed for your request.',
+    action: 'Request a repair',
   },
   process: {
     title: 'A clear way to get started',
@@ -49,6 +85,7 @@ export const homeContent = {
 };
 
 export const aboutContent = {
+  eyebrow: 'About RepairHub',
   title: 'Repair support, made easier to navigate',
   description: 'RepairHub brings repair categories, technician profiles, and service requests together in one place.',
   missionLabel: 'How it works',
@@ -59,6 +96,7 @@ export const contactContent = {
   title: 'Request repair service',
   description: 'Share your contact details and describe what needs attention.',
   locationTitle: 'Service location',
+  submitLabel: 'Send repair request',
 };
 
 export const contentToConfirm = [

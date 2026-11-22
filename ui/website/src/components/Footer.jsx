@@ -2,30 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import axios from 'axios';
 import { Wrench } from 'lucide-react';
-import { brand } from '../data/siteContent';
+import { brand, footerGroups } from '../data/siteContent';
 import { LIST_WEBPAGES } from '../resources/server_apis';
-
-const linkGroups = [
-  {
-    title: 'Services',
-    links: [
-      { to: '/find-technician', label: 'Find a technician' },
-      { to: '/technician-register', label: 'Become a technician' },
-      { to: '/contact', label: 'Request a repair' },
-    ],
-  },
-  {
-    title: 'Company',
-    links: [
-      { to: '/about', label: 'About' },
-      { to: '/contact', label: 'Contact' },
-    ],
-  },
-  {
-    title: 'Account',
-    links: [{ to: '/auth', label: 'Sign in' }],
-  },
-];
 
 const Footer = () => {
   const [webpages, setWebpages] = useState([]);
@@ -53,7 +31,7 @@ const Footer = () => {
       <div className="container mx-auto px-4 md:px-6">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           <div className="flex flex-col gap-4">
-            <Link to="/" className="flex items-center gap-2" aria-label={`${brand.name} home`}>
+            <Link to="/" className="flex min-h-11 items-center gap-2" aria-label={`${brand.name} home`}>
               <span className="rounded-md bg-primary p-1.5 text-primary-foreground">
                 <Wrench className="h-4 w-4" aria-hidden="true" />
               </span>
@@ -65,13 +43,13 @@ const Footer = () => {
           </div>
 
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-3 lg:justify-items-end">
-            {linkGroups.map((group) => (
+            {footerGroups.map((group) => (
               <div key={group.title} className="flex flex-col gap-4">
                 <h2 className="font-semibold text-foreground">{group.title}</h2>
                 <ul className="flex flex-col gap-3 text-sm text-muted-foreground">
                   {group.links.map((link) => (
                     <li key={`${link.to}-${link.label}`}>
-                      <Link to={link.to} className="transition-colors hover:text-foreground">
+                      <Link to={link.to} className="flex min-h-11 items-center transition-colors hover:text-foreground">
                         {link.label}
                       </Link>
                     </li>
@@ -90,7 +68,7 @@ const Footer = () => {
                 <Link
                   key={page.id}
                   to={`/${page.slug}`}
-                  className="underline underline-offset-4 transition-colors hover:text-foreground"
+                  className="flex min-h-11 items-center underline underline-offset-4 transition-colors hover:text-foreground"
                 >
                   {page.title}
                 </Link>

@@ -73,7 +73,7 @@ const Auth = () => {
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8">
-          <Link to="/" className="inline-flex items-center gap-2 group">
+          <Link to="/" className="group inline-flex min-h-11 items-center gap-2">
             <div className="bg-primary text-background p-2 rounded-lg group-hover:bg-primary/90 transition-colors">
               <Wrench className="w-5 h-5" />
             </div>
@@ -161,7 +161,7 @@ const Auth = () => {
                 type="button"
                 onClick={() => setShowPw(v => !v)}
                 aria-label={showPw ? 'Hide password' : 'Show password'}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-muted-foreground"
+                className="absolute right-2 top-1/2 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
               >
                 {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
@@ -190,7 +190,7 @@ const Auth = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full flex items-center justify-center gap-2 rounded-lg bg-primary hover:bg-primary/90 disabled:opacity-60 text-background font-semibold py-3 transition-colors"
+            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary py-3 font-semibold text-background transition-colors hover:bg-primary/90 disabled:opacity-60"
           >
             {loading && <Loader2 size={16} className="animate-spin" />}
             {loading ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}
@@ -200,7 +200,7 @@ const Auth = () => {
           <button
             type="button"
             onClick={toggleMode}
-            className="w-full text-primary  text-sm hover:underline"
+            className="min-h-11 w-full text-sm text-primary hover:underline"
           >
             {mode === 'login'
               ? "New customer? Create an account"
@@ -210,7 +210,7 @@ const Auth = () => {
           {/* Technician link */}
           <p className="text-center text-xs text-muted-foreground ">
             Are you a technician?{' '}
-            <Link to="/technician-register" className="text-primary hover:underline">
+            <Link to="/technician-register" className="inline-flex min-h-11 items-center text-primary hover:underline">
               Register here
             </Link>
           </p>

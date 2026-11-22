@@ -1,14 +1,12 @@
 import { useState } from 'react';
 
-const FAQSection = ({ faqs = [] }) => {
+const FAQSection = ({ title, faqs = [] }) => {
   const [openId, setOpenId] = useState(null);
 
   return (
     <section className="bg-muted/40 px-4 py-16 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-3xl">
-        <h2 className="mb-12 text-center text-3xl font-bold text-foreground sm:text-4xl">
-          Frequently asked questions
-        </h2>
+        <h2 className="mb-12 text-center text-3xl font-bold text-foreground sm:text-4xl">{title}</h2>
         
         <div className="space-y-3">
           {faqs.map((faq, idx) => (
