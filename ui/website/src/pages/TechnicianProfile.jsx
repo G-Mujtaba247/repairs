@@ -10,7 +10,7 @@ import WebLayout from '../layouts/WebLayout';
 
 // ── Star Rating ───────────────────────────────────────────────────────────────
 const StarRating = ({ rating, size = 16 }) => (
-  <div className="flex items-center gap-0.5" aria-label={`${rating} out of 5 stars`}>
+  <div className="flex items-center gap-0.5" role="img" aria-label={`${rating} out of 5 stars`}>
     {[1, 2, 3, 4, 5].map(i => (
       <Star
         key={i}
@@ -18,6 +18,7 @@ const StarRating = ({ rating, size = 16 }) => (
         className={i <= Math.floor(rating)
           ? 'text-amber-400 fill-amber-400'
           : 'text-muted-foreground '}
+        aria-hidden="true"
       />
     ))}
   </div>
@@ -409,7 +410,7 @@ const TechnicianProfile = () => {
             </div>
 
             {!isLoggedIn && (
-              <div className="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 rounded-lg p-3 text-sm text-foreground  flex items-start gap-2">
+              <div className="flex items-start gap-2 rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm text-foreground">
                 <AlertCircle size={15} className="shrink-0 mt-0.5" />
                 You'll need to sign in before confirming your booking.
               </div>

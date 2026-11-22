@@ -20,12 +20,13 @@ const RATING_OPTIONS = [
 // ── Sub-components ────────────────────────────────────────────────────────────
 
 const StarRating = ({ rating, size = 14 }) => (
-  <div className="flex items-center gap-0.5" aria-label={`${rating} out of 5 stars`}>
+  <div className="flex items-center gap-0.5" role="img" aria-label={`${rating} out of 5 stars`}>
     {[1, 2, 3, 4, 5].map(i => (
       <Star
         key={i}
         size={size}
         className={i <= Math.floor(rating) ? 'text-amber-400 fill-amber-400' : 'text-muted-foreground '}
+        aria-hidden="true"
       />
     ))}
   </div>

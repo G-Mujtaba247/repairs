@@ -179,7 +179,7 @@ const UserDashboard = () => {
                   No appointments yet
                 </h3>
                 <p className="text-muted-foreground  mb-6 text-sm">
-                  Find a certified technician and book your first repair.
+                  Find a technician and book your first repair.
                 </p>
                 <Link
                   to="/find-technician"

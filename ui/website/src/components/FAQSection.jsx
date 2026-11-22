@@ -26,11 +26,13 @@ const FAQSection = ({ faqs = [] }) => {
                 </span>
               </button>
               
-              {openId === idx && (
-                <div id={`faq-answer-${idx}`} className="border-t border-border px-4 pb-4 pt-3">
-                  <p className="leading-relaxed text-muted-foreground">{faq.answer}</p>
-                </div>
-              )}
+              <div
+                id={`faq-answer-${idx}`}
+                hidden={openId !== idx}
+                className="border-t border-border px-4 pb-4 pt-3"
+              >
+                <p className="leading-relaxed text-muted-foreground">{faq.answer}</p>
+              </div>
             </div>
           ))}
         </div>
