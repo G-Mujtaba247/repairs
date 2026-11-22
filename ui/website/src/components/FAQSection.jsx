@@ -1,29 +1,34 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 const FAQSection = ({ faqs = [] }) => {
   const [openId, setOpenId] = useState(null);
 
   return (
-    <section className="py-16 px-4 sm:px-6 lg:px-8 bg-gray-50">
-      <div className="max-w-3xl mx-auto">
-        <h2 className="text-3xl font-bold text-gray-900 mb-12 text-center">Frequently Asked Questions</h2>
+    <section className="bg-muted/40 px-4 py-16 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-3xl">
+        <h2 className="mb-12 text-center text-3xl font-bold text-foreground sm:text-4xl">
+          Frequently asked questions
+        </h2>
         
-        <div className="space-y-4">
+        <div className="space-y-3">
           {faqs.map((faq, idx) => (
-            <div key={idx} className="bg-white rounded-lg border border-gray-200 shadow-sm">
+            <div key={faq.question} className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
               <button
+                type="button"
                 onClick={() => setOpenId(openId === idx ? null : idx)}
-                className="w-full p-4 flex justify-between items-center hover:bg-gray-50 transition-colors"
+                aria-expanded={openId === idx}
+                aria-controls={`faq-answer-${idx}`}
+                className="flex min-h-11 w-full items-center justify-between gap-4 p-4 text-left transition-colors hover:bg-accent"
               >
-                <h3 className="text-lg font-semibold text-gray-900 text-left">{faq.question}</h3>
-                <span className={`text-2xl text-sky-500 transition-transform ${openId === idx ? 'rotate-45' : ''}`}>
+                <span className="text-lg font-semibold text-foreground">{faq.question}</span>
+                <span aria-hidden="true" className={`text-2xl text-primary transition-transform ${openId === idx ? 'rotate-45' : ''}`}>
                   +
                 </span>
               </button>
               
               {openId === idx && (
-                <div className="px-4 pb-4 border-t border-gray-200">
-                  <p className="text-gray-600 leading-relaxed">{faq.answer}</p>
+                <div id={`faq-answer-${idx}`} className="border-t border-border px-4 pb-4 pt-3">
+                  <p className="leading-relaxed text-muted-foreground">{faq.answer}</p>
                 </div>
               )}
             </div>

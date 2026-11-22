@@ -55,15 +55,15 @@ const UserDashboard = () => {
     const config = statusConfig[booking.status];
 
     return (
-      <div className="bg-white rounded-lg shadow-md p-6 border-l-4" style={{ borderColor: config.color }}>
+      <div className="bg-card rounded-lg shadow-md p-6 border-l-4" style={{ borderColor: config.color }}>
         <div className="flex justify-between items-start mb-4">
           <div>
             <div className="flex items-center gap-2 mb-2">
               <span className="text-2xl">{config.icon}</span>
-              <h3 className="text-lg font-bold text-gray-900">{booking.device}</h3>
+              <h3 className="text-lg font-bold text-foreground">{booking.device}</h3>
             </div>
-            <p className="text-gray-600 text-sm">Issue: {booking.issue}</p>
-            <p className="text-gray-500 text-xs mt-1">Booking ID: {booking.id}</p>
+            <p className="text-muted-foreground text-sm">Issue: {booking.issue}</p>
+            <p className="text-muted-foreground text-xs mt-1">Booking ID: {booking.id}</p>
           </div>
           <span
             className="px-3 py-1 rounded-full text-xs font-semibold whitespace-nowrap"
@@ -73,24 +73,24 @@ const UserDashboard = () => {
           </span>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-4 mb-4 pb-4 border-t border-gray-200">
+        <div className="grid md:grid-cols-2 gap-4 mb-4 pb-4 border-t border-border">
           <div className="pt-4">
-            <p className="text-xs text-gray-600 font-semibold mb-1">TECHNICIAN</p>
-            <p className="text-gray-900 font-medium">{booking.technician}</p>
+            <p className="text-xs text-muted-foreground font-semibold mb-1">TECHNICIAN</p>
+            <p className="text-foreground font-medium">{booking.technician}</p>
           </div>
 
           {booking.status === 'completed' && (
             <>
               <div>
-                <p className="text-xs text-gray-600 font-semibold mb-1">COMPLETED</p>
-                <p className="text-gray-900 font-medium">{booking.completedDate}</p>
+                <p className="text-xs text-muted-foreground font-semibold mb-1">COMPLETED</p>
+                <p className="text-foreground font-medium">{booking.completedDate}</p>
               </div>
               <div>
-                <p className="text-xs text-gray-600 font-semibold mb-1">COST</p>
-                <p className="text-gray-900 font-medium">{booking.cost}</p>
+                <p className="text-xs text-muted-foreground font-semibold mb-1">COST</p>
+                <p className="text-foreground font-medium">{booking.cost}</p>
               </div>
               <div className="md:col-span-2">
-                <p className="text-xs text-gray-600 font-semibold mb-2">YOUR RATING</p>
+                <p className="text-xs text-muted-foreground font-semibold mb-2">YOUR RATING</p>
                 <div className="flex gap-1">
                   {[...Array(5)].map((_, i) => (
                     <span key={i} className="text-lg">
@@ -105,18 +105,18 @@ const UserDashboard = () => {
           {booking.status === 'in_progress' && (
             <>
               <div>
-                <p className="text-xs text-gray-600 font-semibold mb-1">SCHEDULED</p>
-                <p className="text-gray-900 font-medium">{booking.scheduledDate} at {booking.scheduledTime}</p>
+                <p className="text-xs text-muted-foreground font-semibold mb-1">SCHEDULED</p>
+                <p className="text-foreground font-medium">{booking.scheduledDate} at {booking.scheduledTime}</p>
               </div>
               <div className="md:col-span-2">
-                <p className="text-xs text-gray-600 font-semibold mb-2">PROGRESS</p>
-                <div className="w-full bg-gray-200 rounded-full h-2">
+                <p className="text-xs text-muted-foreground font-semibold mb-2">PROGRESS</p>
+                <div className="w-full bg-muted rounded-full h-2">
                   <div
-                    className="bg-yellow-500 h-2 rounded-full transition-all"
+                    className="h-2 rounded-full bg-primary transition-all"
                     style={{ width: `${booking.progress}%` }}
                   ></div>
                 </div>
-                <p className="text-xs text-gray-600 mt-1">{booking.progress}% complete</p>
+                <p className="text-xs text-muted-foreground mt-1">{booking.progress}% complete</p>
               </div>
             </>
           )}
@@ -124,8 +124,8 @@ const UserDashboard = () => {
           {booking.status === 'confirmed' && (
             <>
               <div className="md:col-span-2">
-                <p className="text-xs text-gray-600 font-semibold mb-1">SCHEDULED FOR</p>
-                <p className="text-gray-900 font-medium">{booking.scheduledDate} at {booking.scheduledTime}</p>
+                <p className="text-xs text-muted-foreground font-semibold mb-1">SCHEDULED FOR</p>
+                <p className="text-foreground font-medium">{booking.scheduledDate} at {booking.scheduledTime}</p>
               </div>
             </>
           )}
@@ -133,9 +133,9 @@ const UserDashboard = () => {
           {booking.status === 'pending' && (
             <>
               <div className="md:col-span-2">
-                <p className="text-xs text-gray-600 font-semibold mb-1">BOOKING DATE</p>
-                <p className="text-gray-900 font-medium">{booking.bookingDate}</p>
-                <p className="text-xs text-gray-600 mt-1">We're reviewing your request and will assign a technician soon.</p>
+                <p className="text-xs text-muted-foreground font-semibold mb-1">BOOKING DATE</p>
+                <p className="text-foreground font-medium">{booking.bookingDate}</p>
+                <p className="text-xs text-muted-foreground mt-1">We're reviewing your request and will assign a technician soon.</p>
               </div>
             </>
           )}
@@ -143,11 +143,11 @@ const UserDashboard = () => {
 
         {booking.status !== 'completed' && (
           <div className="flex gap-2">
-            <button className="flex-1 px-4 py-2 bg-sky-500 hover:bg-sky-600 text-white rounded-lg font-medium text-sm transition-colors">
+            <button className="flex-1 px-4 py-2 bg-primary hover:bg-primary/90 text-background rounded-lg font-medium text-sm transition-colors">
               View Details
             </button>
             {booking.status !== 'in_progress' && (
-              <button className="flex-1 px-4 py-2 border border-red-300 text-red-600 hover:bg-red-50 rounded-lg font-medium text-sm transition-colors">
+              <button className="flex-1 px-4 py-2 border border-destructive/30 text-destructive hover:bg-destructive/10 rounded-lg font-medium text-sm transition-colors">
                 Cancel
               </button>
             )}
@@ -160,8 +160,8 @@ const UserDashboard = () => {
   return (
     <div className="max-w-4xl mx-auto">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Your Repair Bookings</h1>
-        <p className="text-gray-600">Track the status of all your repair requests and past services</p>
+        <h1 className="text-3xl font-bold text-foreground mb-2">Your Repair Bookings</h1>
+        <p className="text-muted-foreground">Track the status of all your repair requests and past services</p>
       </div>
 
       {/* Status Summary */}
@@ -172,10 +172,10 @@ const UserDashboard = () => {
           { label: 'Confirmed', count: 1, icon: '✓' },
           { label: 'Pending', count: 1, icon: '⏳' },
         ].map((item, idx) => (
-          <div key={idx} className="bg-white rounded-lg shadow-sm p-4 text-center">
+          <div key={idx} className="bg-card rounded-lg shadow-sm p-4 text-center">
             <div className="text-2xl mb-2">{item.icon}</div>
-            <p className="text-gray-600 text-sm">{item.label}</p>
-            <p className="text-2xl font-bold text-gray-900">{item.count}</p>
+            <p className="text-muted-foreground text-sm">{item.label}</p>
+            <p className="text-2xl font-bold text-foreground">{item.count}</p>
           </div>
         ))}
       </div>
@@ -189,11 +189,11 @@ const UserDashboard = () => {
 
       {/* Empty State */}
       {userBookings.length === 0 && (
-        <div className="bg-gray-50 rounded-lg p-12 text-center">
+        <div className="bg-muted rounded-lg p-12 text-center">
           <div className="text-5xl mb-4">📋</div>
-          <h3 className="text-xl font-bold text-gray-900 mb-2">No bookings yet</h3>
-          <p className="text-gray-600 mb-6">Start by booking a repair service for your device</p>
-          <button className="px-6 py-2 bg-sky-500 hover:bg-sky-600 text-white rounded-lg font-medium transition-colors">
+          <h3 className="text-xl font-bold text-foreground mb-2">No bookings yet</h3>
+          <p className="text-muted-foreground mb-6">Start by booking a repair service for your device</p>
+          <button className="px-6 py-2 bg-primary hover:bg-primary/90 text-background rounded-lg font-medium transition-colors">
             Book a Repair
           </button>
         </div>

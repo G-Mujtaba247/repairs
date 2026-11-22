@@ -39,13 +39,20 @@
   --color-chart-3: hsl(var(--chart-3));
   --color-chart-4: hsl(var(--chart-4));
   --color-chart-5: hsl(var(--chart-5));
+  --color-link: hsl(var(--link));
+  --color-warning: hsl(var(--warning));
+
+  --color-sky-500: #0369a1;
+  --color-sky-600: #075985;
+  --color-sky-700: #0c4a6e;
 }
 
 @layer utilities {
   :root {
-    /* ── Brand: sky-500 ───────────────────────────────────────────── */
-    --primary:            200.4 97.8% 48.6%;   /* sky-500  #0ea5e9 */
+    /* ── Brand ────────────────────────────────────────────────────── */
+    --primary:            202.6 98% 24.5%;
     --primary-foreground: 0 0% 100%;           /* white on sky */
+    --link:               202.6 98% 24.5%;
 
     /* ── Surface ──────────────────────────────────────────────────── */
     --background:   0 0% 100%;
@@ -62,8 +69,9 @@
     --muted-foreground: 215.4 16.3% 46.9%;
     --accent:       210 40% 96.1%;
     --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive:  0 84.2% 60.2%;
+    --destructive:  0 72% 40%;
     --destructive-foreground: 0 0% 98%;
+    --warning: 38 92% 30%;
     --border:       214.3 31.8% 91.4%;
     --input:        214.3 31.8% 91.4%;
     --ring:         200.4 97.8% 48.6%;
@@ -86,8 +94,9 @@
   }
 
   .dark {
-    --primary:            200.4 97.8% 48.6%;   /* sky-500 stays the same in dark */
-    --primary-foreground: 0 0% 100%;
+    --primary:            200.4 97.8% 48.6%;
+    --primary-foreground: 222.2 84% 4.9%;
+    --link:               200.4 97.8% 48.6%;
 
     --background:   222.2 84% 4.9%;
     --foreground:   210 40% 98%;
@@ -102,8 +111,9 @@
     --muted-foreground: 215 20.2% 65.1%;
     --accent:       217.2 32.6% 17.5%;
     --accent-foreground: 210 40% 98%;
-    --destructive:  0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
+    --destructive:  0 70% 65%;
+    --destructive-foreground: 222.2 84% 4.9%;
+    --warning: 38 92% 62%;
     --border:       217.2 32.6% 17.5%;
     --input:        217.2 32.6% 17.5%;
     --ring:         200.4 97.8% 48.6%;

@@ -5,12 +5,10 @@ import {
   ChevronRight, Loader2, AlertCircle, X
 } from 'lucide-react';
 import WebLayout from '../layouts/WebLayout';
+import { repairCategories } from '../resources/designSystem';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
-const DEVICE_CATEGORIES = [
-  'Mobile Phones', 'Laptops & PCs', 'Tablets',
-  'Home Appliances', 'Electronics', 'Mechanical',
-];
+const DEVICE_CATEGORIES = repairCategories.map(({ name }) => name);
 
 const RATING_OPTIONS = [
   { value: 0,   label: 'All ratings' },
@@ -27,20 +25,20 @@ const StarRating = ({ rating, size = 14 }) => (
       <Star
         key={i}
         size={size}
-        className={i <= Math.floor(rating) ? 'text-amber-400 fill-amber-400' : 'text-slate-300 dark:text-slate-600'}
+        className={i <= Math.floor(rating) ? 'text-amber-400 fill-amber-400' : 'text-muted-foreground '}
       />
     ))}
   </div>
 );
 
 const TechnicianSkeleton = () => (
-  <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden animate-pulse">
-    <div className="h-48 bg-slate-200 dark:bg-slate-700" />
+  <div className="bg-card  border border-border  rounded-xl overflow-hidden animate-pulse">
+    <div className="h-48 bg-muted " />
     <div className="p-5 space-y-3">
-      <div className="h-5 bg-slate-200 dark:bg-slate-700 rounded w-2/3" />
-      <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-1/2" />
-      <div className="h-3 bg-slate-200 dark:bg-slate-700 rounded w-3/4" />
-      <div className="h-10 bg-slate-200 dark:bg-slate-700 rounded mt-4" />
+      <div className="h-5 bg-muted  rounded w-2/3" />
+      <div className="h-4 bg-muted  rounded w-1/2" />
+      <div className="h-3 bg-muted  rounded w-3/4" />
+      <div className="h-10 bg-muted  rounded mt-4" />
     </div>
   </div>
 );
@@ -51,9 +49,9 @@ const TechnicianCard = ({ technician, onViewProfile }) => {
     : null;
 
   return (
-    <article className="group bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden hover:shadow-lg hover:-translate-y-1 transition-all duration-200">
+    <article className="group bg-card  border border-border  rounded-xl overflow-hidden hover:shadow-lg hover:-translate-y-1 transition-all duration-200">
       {/* Profile image */}
-      <div className="relative h-48 bg-sky-50 dark:bg-sky-950/30 flex items-center justify-center overflow-hidden">
+      <div className="relative h-48 bg-primary/10  flex items-center justify-center overflow-hidden">
         {technician.profileImage ? (
           <img
             src={technician.profileImage}
@@ -62,10 +60,10 @@ const TechnicianCard = ({ technician, onViewProfile }) => {
             loading="lazy"
           />
         ) : (
-          <Wrench className="text-sky-300 dark:text-sky-700" size={48} />
+          <Wrench className="text-primary " size={48} />
         )}
         {technician.verificationStatus === 'verified' && (
-          <span className="absolute top-3 right-3 bg-emerald-500 text-white text-xs font-semibold px-2 py-0.5 rounded-full">
+          <span className="absolute top-3 right-3 bg-primary text-background text-xs font-semibold px-2 py-0.5 rounded-full">
             ✓ Verified
           </span>
         )}
@@ -74,10 +72,10 @@ const TechnicianCard = ({ technician, onViewProfile }) => {
       {/* Content */}
       <div className="p-5 space-y-3">
         <div>
-          <h3 className="font-bold text-slate-900 dark:text-white text-lg leading-tight">
+          <h3 className="font-bold text-foreground  text-lg leading-tight">
             {technician.userId?.name ?? 'Technician'}
           </h3>
-          <p className="text-sm text-slate-500 dark:text-slate-400">
+          <p className="text-sm text-muted-foreground ">
             {technician.yearsExperience} years experience
           </p>
         </div>
@@ -85,14 +83,14 @@ const TechnicianCard = ({ technician, onViewProfile }) => {
         {/* Rating */}
         <div className="flex items-center gap-2">
           <StarRating rating={technician.rating} />
-          <span className="text-sm text-slate-500 dark:text-slate-400">
+          <span className="text-sm text-muted-foreground ">
             {technician.rating?.toFixed(1)} ({technician.reviewCount} reviews)
           </span>
         </div>
 
         {/* Bio */}
         {technician.bio && (
-          <p className="text-sm text-slate-600 dark:text-slate-300 line-clamp-2">
+          <p className="text-sm text-muted-foreground  line-clamp-2">
             {technician.bio}
           </p>
         )}
@@ -102,13 +100,13 @@ const TechnicianCard = ({ technician, onViewProfile }) => {
           {technician.deviceCategories?.slice(0, 3).map(cat => (
             <span
               key={cat}
-              className="px-2 py-0.5 bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-400 text-xs font-medium rounded-full border border-sky-100 dark:border-sky-900"
+              className="px-2 py-0.5 bg-primary/10  text-primary  text-xs font-medium rounded-full border border-primary "
             >
               {cat}
             </span>
           ))}
           {technician.deviceCategories?.length > 3 && (
-            <span className="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 text-xs rounded-full">
+            <span className="px-2 py-0.5 bg-muted  text-muted-foreground  text-xs rounded-full">
               +{technician.deviceCategories.length - 3}
             </span>
           )}
@@ -116,14 +114,14 @@ const TechnicianCard = ({ technician, onViewProfile }) => {
 
         {/* Price */}
         {minPrice !== null && (
-          <p className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-            From <span className="text-sky-600 dark:text-sky-400">${minPrice}</span>
+          <p className="text-sm font-semibold text-foreground ">
+            From <span className="text-primary ">${minPrice}</span>
           </p>
         )}
 
         <button
           onClick={() => onViewProfile(technician._id)}
-          className="w-full flex items-center justify-center gap-2 py-2.5 bg-sky-500 hover:bg-sky-600 text-white font-semibold rounded-lg transition-colors text-sm mt-2"
+          className="w-full flex items-center justify-center gap-2 py-2.5 bg-primary hover:bg-primary/90 text-background font-semibold rounded-lg transition-colors text-sm mt-2"
           aria-label={`View ${technician.userId?.name ?? 'technician'}'s profile`}
         >
           View Profile
@@ -200,35 +198,35 @@ const FindTechnician = () => {
   return (
     <WebLayout>
       {/* Page hero */}
-      <section className="bg-gradient-to-r from-sky-600 to-sky-500 text-white py-14 px-4 -mx-4">
+      <section className="bg-primary px-4 py-14 text-primary-foreground">
         <div className="max-w-4xl mx-auto text-center space-y-3">
           <h1 className="text-4xl sm:text-5xl font-bold tracking-tight">
             Find Expert Technicians
           </h1>
-          <p className="text-sky-100 text-lg max-w-xl mx-auto">
+          <p className="mx-auto max-w-xl text-lg text-primary-foreground/85">
             Connect with verified professionals for all your repair needs.
           </p>
         </div>
       </section>
 
-      <div id="main-content" className="max-w-7xl mx-auto py-10 space-y-6">
+      <div className="mx-auto max-w-7xl space-y-6 px-4 py-10">
 
         {/* Search bar */}
         <form onSubmit={handleSearch} className="flex gap-3">
           <div className="relative flex-1">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none" />
             <input
               type="text"
               placeholder="Search by name, skill, or service…"
               value={filters.searchQuery}
               onChange={e => handleFilterChange('searchQuery', e.target.value)}
-              className="w-full pl-9 pr-4 py-3 border border-slate-300 dark:border-slate-600 rounded-lg bg-white dark:bg-slate-800 text-slate-900 dark:text-white placeholder-slate-400 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+              className="w-full pl-9 pr-4 py-3 border border-border  rounded-lg bg-card  text-foreground  placeholder:text-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring"
               aria-label="Search technicians"
             />
           </div>
           <button
             type="submit"
-            className="px-5 py-3 bg-sky-500 hover:bg-sky-600 text-white font-semibold rounded-lg transition-colors text-sm"
+            className="px-5 py-3 bg-primary hover:bg-primary/90 text-background font-semibold rounded-lg transition-colors text-sm"
           >
             Search
           </button>
@@ -238,31 +236,31 @@ const FindTechnician = () => {
             aria-expanded={showFilters}
             className={`flex items-center gap-2 px-4 py-3 rounded-lg border font-medium text-sm transition-colors ${
               showFilters || hasActiveFilters
-                ? 'border-sky-500 bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-400'
-                : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-sky-400'
+                ? 'border-primary bg-primary/10  text-primary '
+                : 'border-border  bg-card  text-foreground  hover:border-primary'
             }`}
           >
             <SlidersHorizontal size={15} />
             Filters
             {hasActiveFilters && (
-              <span className="bg-sky-500 text-white text-xs rounded-full w-4 h-4 flex items-center justify-center">!</span>
+              <span className="bg-primary text-background text-xs rounded-full w-4 h-4 flex items-center justify-center">!</span>
             )}
           </button>
         </form>
 
         {/* Filter panel */}
         {showFilters && (
-          <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5">
+          <div className="bg-card  border border-border  rounded-xl p-5">
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {/* Category */}
               <div className="space-y-1.5">
-                <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                <label className="text-sm font-medium text-foreground ">
                   Device category
                 </label>
                 <select
                   value={filters.category}
                   onChange={e => handleFilterChange('category', e.target.value)}
-                  className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2.5 bg-white dark:bg-slate-700 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  className="w-full border border-border  rounded-lg px-3 py-2.5 bg-card  text-foreground  text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                 >
                   <option value="">All categories</option>
                   {DEVICE_CATEGORIES.map(cat => (
@@ -273,13 +271,13 @@ const FindTechnician = () => {
 
               {/* Min rating */}
               <div className="space-y-1.5">
-                <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                <label className="text-sm font-medium text-foreground ">
                   Minimum rating
                 </label>
                 <select
                   value={filters.minRating}
                   onChange={e => handleFilterChange('minRating', parseFloat(e.target.value))}
-                  className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2.5 bg-white dark:bg-slate-700 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  className="w-full border border-border  rounded-lg px-3 py-2.5 bg-card  text-foreground  text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                 >
                   {RATING_OPTIONS.map(r => (
                     <option key={r.value} value={r.value}>{r.label}</option>
@@ -289,7 +287,7 @@ const FindTechnician = () => {
 
               {/* Max price */}
               <div className="space-y-1.5">
-                <label className="text-sm font-medium text-slate-700 dark:text-slate-300">
+                <label className="text-sm font-medium text-foreground ">
                   Max price per service ($)
                 </label>
                 <input
@@ -298,7 +296,7 @@ const FindTechnician = () => {
                   placeholder="e.g. 100"
                   value={filters.maxPrice}
                   onChange={e => handleFilterChange('maxPrice', e.target.value)}
-                  className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2.5 bg-white dark:bg-slate-700 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-sky-500"
+                  className="w-full border border-border  rounded-lg px-3 py-2.5 bg-card  text-foreground  text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                 />
               </div>
 
@@ -307,7 +305,7 @@ const FindTechnician = () => {
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="w-full flex items-center justify-center gap-2 py-2.5 border border-slate-300 dark:border-slate-600 rounded-lg text-sm font-medium text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors"
+                  className="w-full flex items-center justify-center gap-2 py-2.5 border border-border  rounded-lg text-sm font-medium text-foreground  hover:bg-muted  transition-colors"
                 >
                   <RotateCcw size={14} />
                   Reset filters
@@ -318,14 +316,14 @@ const FindTechnician = () => {
         )}
 
         {/* Result info bar */}
-        <div className="flex items-center justify-between text-sm text-slate-500 dark:text-slate-400">
+        <div className="flex items-center justify-between text-sm text-muted-foreground ">
           <span>
             {loading ? 'Searching…' : `${technicians.length} technician${technicians.length !== 1 ? 's' : ''} found`}
           </span>
           {hasActiveFilters && !loading && (
             <button
               onClick={handleReset}
-              className="flex items-center gap-1 text-sky-600 hover:underline"
+              className="flex items-center gap-1 text-primary hover:underline"
             >
               <X size={12} /> Clear filters
             </button>
@@ -334,7 +332,7 @@ const FindTechnician = () => {
 
         {/* Error */}
         {error && (
-          <div className="flex items-start gap-3 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 rounded-xl p-4 text-sm" role="alert">
+          <div className="flex items-start gap-3 bg-destructive/10  border border-destructive/30  text-destructive  rounded-xl p-4 text-sm" role="alert">
             <AlertCircle size={18} className="shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
@@ -363,18 +361,18 @@ const FindTechnician = () => {
         {/* Empty state */}
         {!loading && technicians.length === 0 && !error && (
           <div className="text-center py-20">
-            <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-slate-100 dark:bg-slate-800 mb-6">
-              <Search className="text-slate-400" size={32} />
+            <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-muted  mb-6">
+              <Search className="text-muted-foreground" size={32} />
             </div>
-            <h3 className="text-xl font-semibold text-slate-700 dark:text-slate-300 mb-2">
+            <h3 className="text-xl font-semibold text-foreground  mb-2">
               No technicians found
             </h3>
-            <p className="text-slate-500 dark:text-slate-400 mb-6 max-w-sm mx-auto">
+            <p className="text-muted-foreground  mb-6 max-w-sm mx-auto">
               Try adjusting your filters or search term to find the right technician.
             </p>
             <button
               onClick={handleReset}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-sky-500 hover:bg-sky-600 text-white font-semibold rounded-lg transition-colors"
+              className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary/90 text-background font-semibold rounded-lg transition-colors"
             >
               <RotateCcw size={15} />
               Clear all filters

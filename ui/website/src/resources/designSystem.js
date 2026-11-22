@@ -158,9 +158,9 @@ export const repairCategories = [
 ];
 
 export const repairPriorities = [
-  { value: 'low', label: 'Low - Non-urgent', color: '#10b981' },
-  { value: 'medium', label: 'Medium - Within 2-3 days', color: '#f59e0b' },
-  { value: 'high', label: 'High - 24 hours', color: '#ef4444' },
+  { value: 'low', label: 'Low priority' },
+  { value: 'medium', label: 'Medium priority' },
+  { value: 'high', label: 'High priority' },
 ];
 
 export const bookingStatuses = [
@@ -171,25 +171,3 @@ export const bookingStatuses = [
   { value: 'cancelled', label: 'Cancelled', color: '#ef4444', bgColor: '#fee2e2' },
 ];
 
-export const serviceHighlights = [
-  {
-    icon: '⚡',
-    title: 'Fast Service',
-    description: 'Same-day repairs available for most issues',
-  },
-  {
-    icon: '✓',
-    title: 'Certified Technicians',
-    description: 'Factory-trained professionals with years of experience',
-  },
-  {
-    icon: '💰',
-    title: 'Affordable Pricing',
-    description: 'Transparent quotes with no hidden fees',
-  },
-  {
-    icon: '🛡️',
-    title: '90-Day Warranty',
-    description: 'All repairs backed by comprehensive warranty',
-  },
-];

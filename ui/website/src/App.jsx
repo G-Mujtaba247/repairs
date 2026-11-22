@@ -20,7 +20,7 @@ const NotFoundPage       = lazy(() => import('./components/NotFoundPage'));
 // ── Full-page loading fallback ────────────────────────────────────────────────
 const PageLoader = () => (
   <div className="min-h-screen flex items-center justify-center bg-background" aria-label="Loading page">
-    <Loader2 className="w-8 h-8 text-sky-500 animate-spin" />
+    <Loader2 className="w-8 h-8 text-primary animate-spin" />
   </div>
 );
 

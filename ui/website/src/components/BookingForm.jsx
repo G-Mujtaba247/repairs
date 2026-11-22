@@ -102,7 +102,7 @@ const BookingForm = ({ onSubmit, onCancel, technicianId, submitting = false, sub
   const getSelectedCategory = () => repairCategories.find(cat => cat.id === formData.deviceType);
 
   return (
-    <div className="max-w-2xl mx-auto bg-white dark:bg-slate-900 rounded-lg shadow-lg p-4 sm:p-8">
+    <div className="mx-auto max-w-2xl rounded-lg bg-card p-4 shadow-lg sm:p-8">
       {/* Progress Indicator */}
       <div className="mb-8">
         <div className="flex items-center justify-between mb-4">
@@ -113,8 +113,8 @@ const BookingForm = ({ onSubmit, onCancel, technicianId, submitting = false, sub
                 aria-label={`Step ${s.number}: ${s.label}`}
                 className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold transition-all ${
                   step >= s.number
-                    ? 'bg-sky-500 text-white'
-                    : 'bg-gray-200 text-gray-600'
+                    ? 'bg-primary text-primary-foreground'
+                    : 'bg-muted text-muted-foreground'
                 }`}
               >
                 {step > s.number ? '✓' : s.number}
@@ -122,7 +122,7 @@ const BookingForm = ({ onSubmit, onCancel, technicianId, submitting = false, sub
               {idx < steps.length - 1 && (
                 <div
                   className={`flex-1 h-1 mx-2 ${
-                    step > s.number ? 'bg-sky-500' : 'bg-gray-200'
+                    step > s.number ? 'bg-primary' : 'bg-muted'
                   }`}
                 ></div>
               )}
@@ -130,8 +130,8 @@ const BookingForm = ({ onSubmit, onCancel, technicianId, submitting = false, sub
           ))}
         </div>
         <div className="text-center">
-          <p className="text-gray-600 text-sm">Step {step} of {steps.length}</p>
-          <h2 className="text-2xl font-bold text-gray-900 mt-2">{steps[step - 1].label}</h2>
+          <p className="text-sm text-muted-foreground">Step {step} of {steps.length}</p>
+          <h2 className="mt-2 text-2xl font-bold text-foreground">{steps[step - 1].label}</h2>
         </div>
       </div>
 
@@ -151,46 +151,46 @@ const BookingForm = ({ onSubmit, onCancel, technicianId, submitting = false, sub
                 }}
                 className={`p-4 rounded-lg border-2 transition-all text-left ${
                   formData.deviceType === category.id
-                    ? 'border-sky-500 bg-sky-50'
-                    : 'border-gray-200 hover:border-gray-300'
+                    ? 'border-primary bg-primary/10'
+                    : 'border-border hover:border-primary/50'
                 }`}
               >
                 <div className="text-3xl mb-2">{category.icon}</div>
-                <h3 className="font-semibold text-gray-900 dark:text-white">{category.name}</h3>
-                <p className="text-sm text-gray-600">{category.description}</p>
+                <h3 className="font-semibold text-foreground">{category.name}</h3>
+                <p className="text-sm text-muted-foreground">{category.description}</p>
               </button>
             ))}
           </div>
         )}
-        {validationErrors.deviceType && <p className="text-sm text-red-600" role="alert">{validationErrors.deviceType}</p>}
+        {validationErrors.deviceType && <p className="text-sm text-destructive" role="alert">{validationErrors.deviceType}</p>}
 
         {/* Step 2: Issue Details */}
         {step === 2 && getSelectedCategory() && (
           <div className="space-y-4">
             <div>
-              <span className="block text-sm font-semibold text-gray-900 mb-3">
+              <span className="mb-3 block text-sm font-semibold text-foreground">
                 What's the main issue?
               </span>
               <div className="space-y-2">
                 {getSelectedCategory().issues.map(issue => (
-                  <label key={issue} className="flex items-center p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50">
+                  <label key={issue} className="flex min-h-11 cursor-pointer items-center rounded-lg border border-border p-3 hover:bg-accent">
                     <input
                       type="radio"
                       name="issue"
                       value={issue}
                       checked={formData.issue === issue}
                       onChange={handleInputChange}
-                      className="w-4 h-4 text-sky-500"
+                      className="h-4 w-4 text-primary"
                     />
-                    <span className="ml-3 text-gray-900">{issue}</span>
+                    <span className="ml-3 text-foreground">{issue}</span>
                   </label>
                 ))}
               </div>
             </div>
-            {validationErrors.issue && <p className="text-sm text-red-600" role="alert">{validationErrors.issue}</p>}
+            {validationErrors.issue && <p className="text-sm text-destructive" role="alert">{validationErrors.issue}</p>}
 
             <div>
-              <span className="block text-sm font-semibold text-gray-900 mb-3">
+              <span className="mb-3 block text-sm font-semibold text-foreground">
                 Priority Level
               </span>
               <div className="grid grid-cols-3 gap-3">
@@ -199,8 +199,8 @@ const BookingForm = ({ onSubmit, onCancel, technicianId, submitting = false, sub
                     key={priority.value}
                     className={`p-3 border-2 rounded-lg cursor-pointer transition-all ${
                       formData.priority === priority.value
-                        ? 'border-sky-500 bg-sky-50'
-                        : 'border-gray-200 hover:border-gray-300'
+                        ? 'border-primary bg-primary/10'
+                        : 'border-border hover:border-primary/50'
                     }`}
                   >
                     <input
@@ -211,13 +211,13 @@ const BookingForm = ({ onSubmit, onCancel, technicianId, submitting = false, sub
                       onChange={handleInputChange}
                       className="peer sr-only"
                     />
-                    <div className="rounded text-sm font-semibold peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-sky-600" style={{ color: priority.color }}>
+                    <div className="rounded text-sm font-semibold text-foreground peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-ring">
                       {priority.label}
                     </div>
                   </label>
                 ))}
               </div>
-              {validationErrors.priority && <p className="mt-2 text-sm text-red-600" role="alert">{validationErrors.priority}</p>}
+              {validationErrors.priority && <p className="mt-2 text-sm text-destructive" role="alert">{validationErrors.priority}</p>}
             </div>
           </div>
         )}
@@ -226,7 +226,7 @@ const BookingForm = ({ onSubmit, onCancel, technicianId, submitting = false, sub
         {step === 3 && (
           <div className="space-y-4">
             <div>
-              <label htmlFor="booking-date" className="block text-sm font-semibold text-gray-900 mb-2">
+              <label htmlFor="booking-date" className="mb-2 block text-sm font-semibold text-foreground">
                 Preferred Date
               </label>
               <input
@@ -236,14 +236,14 @@ const BookingForm = ({ onSubmit, onCancel, technicianId, submitting = false, sub
                 min={getLocalDate()}
                 value={formData.date}
                 onChange={handleInputChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500"
+                className="min-h-11 w-full rounded-lg border border-input bg-background px-4 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                 aria-invalid={Boolean(validationErrors.date)}
                 aria-describedby={validationErrors.date ? 'booking-date-error' : undefined}
               />
-              {validationErrors.date && <p id="booking-date-error" className="mt-1 text-sm text-red-600" role="alert">{validationErrors.date}</p>}
+              {validationErrors.date && <p id="booking-date-error" className="mt-1 text-sm text-destructive" role="alert">{validationErrors.date}</p>}
             </div>
             <div>
-              <label htmlFor="booking-time" className="block text-sm font-semibold text-gray-900 mb-2">
+              <label htmlFor="booking-time" className="mb-2 block text-sm font-semibold text-foreground">
                 Preferred Time
               </label>
               <input
@@ -252,11 +252,11 @@ const BookingForm = ({ onSubmit, onCancel, technicianId, submitting = false, sub
                 name="time"
                 value={formData.time}
                 onChange={handleInputChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500"
+                className="min-h-11 w-full rounded-lg border border-input bg-background px-4 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                 aria-invalid={Boolean(validationErrors.time)}
                 aria-describedby={validationErrors.time ? 'booking-time-error' : undefined}
               />
-              {validationErrors.time && <p id="booking-time-error" className="mt-1 text-sm text-red-600" role="alert">{validationErrors.time}</p>}
+              {validationErrors.time && <p id="booking-time-error" className="mt-1 text-sm text-destructive" role="alert">{validationErrors.time}</p>}
             </div>
           </div>
         )}
@@ -266,7 +266,7 @@ const BookingForm = ({ onSubmit, onCancel, technicianId, submitting = false, sub
           <div className="space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="booking-first-name" className="block text-sm font-semibold text-gray-900 mb-2">
+                <label htmlFor="booking-first-name" className="mb-2 block text-sm font-semibold text-foreground">
                   First Name
                 </label>
                 <input
@@ -276,15 +276,14 @@ const BookingForm = ({ onSubmit, onCancel, technicianId, submitting = false, sub
                   autoComplete="given-name"
                   value={formData.firstName}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500"
-                  placeholder="John"
+                  className="min-h-11 w-full rounded-lg border border-input bg-background px-4 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                   aria-invalid={Boolean(validationErrors.firstName)}
                   aria-describedby={validationErrors.firstName ? 'booking-first-name-error' : undefined}
                 />
-                {validationErrors.firstName && <p id="booking-first-name-error" className="mt-1 text-sm text-red-600" role="alert">{validationErrors.firstName}</p>}
+                {validationErrors.firstName && <p id="booking-first-name-error" className="mt-1 text-sm text-destructive" role="alert">{validationErrors.firstName}</p>}
               </div>
               <div>
-                <label htmlFor="booking-last-name" className="block text-sm font-semibold text-gray-900 mb-2">
+                <label htmlFor="booking-last-name" className="mb-2 block text-sm font-semibold text-foreground">
                   Last Name
                 </label>
                 <input
@@ -294,16 +293,15 @@ const BookingForm = ({ onSubmit, onCancel, technicianId, submitting = false, sub
                   autoComplete="family-name"
                   value={formData.lastName}
                   onChange={handleInputChange}
-                  className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500"
-                  placeholder="Doe"
+                  className="min-h-11 w-full rounded-lg border border-input bg-background px-4 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                   aria-invalid={Boolean(validationErrors.lastName)}
                   aria-describedby={validationErrors.lastName ? 'booking-last-name-error' : undefined}
                 />
-                {validationErrors.lastName && <p id="booking-last-name-error" className="mt-1 text-sm text-red-600" role="alert">{validationErrors.lastName}</p>}
+                {validationErrors.lastName && <p id="booking-last-name-error" className="mt-1 text-sm text-destructive" role="alert">{validationErrors.lastName}</p>}
               </div>
             </div>
             <div>
-              <label htmlFor="booking-email" className="block text-sm font-semibold text-gray-900 mb-2">
+              <label htmlFor="booking-email" className="mb-2 block text-sm font-semibold text-foreground">
                 Email
               </label>
               <input
@@ -313,15 +311,14 @@ const BookingForm = ({ onSubmit, onCancel, technicianId, submitting = false, sub
                 autoComplete="email"
                 value={formData.email}
                 onChange={handleInputChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500"
-                placeholder="john@example.com"
+                className="min-h-11 w-full rounded-lg border border-input bg-background px-4 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                 aria-invalid={Boolean(validationErrors.email)}
                 aria-describedby={validationErrors.email ? 'booking-email-error' : undefined}
               />
-              {validationErrors.email && <p id="booking-email-error" className="mt-1 text-sm text-red-600" role="alert">{validationErrors.email}</p>}
+              {validationErrors.email && <p id="booking-email-error" className="mt-1 text-sm text-destructive" role="alert">{validationErrors.email}</p>}
             </div>
             <div>
-              <label htmlFor="booking-phone" className="block text-sm font-semibold text-gray-900 mb-2">
+              <label htmlFor="booking-phone" className="mb-2 block text-sm font-semibold text-foreground">
                 Phone
               </label>
               <input
@@ -331,16 +328,15 @@ const BookingForm = ({ onSubmit, onCancel, technicianId, submitting = false, sub
                 autoComplete="tel"
                 value={formData.phone}
                 onChange={handleInputChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500"
-                placeholder="+1 (555) 000-0000"
+                className="min-h-11 w-full rounded-lg border border-input bg-background px-4 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                 aria-invalid={Boolean(validationErrors.phone)}
                 aria-describedby={validationErrors.phone ? 'booking-phone-error' : undefined}
               />
-              {validationErrors.phone && <p id="booking-phone-error" className="mt-1 text-sm text-red-600" role="alert">{validationErrors.phone}</p>}
+              {validationErrors.phone && <p id="booking-phone-error" className="mt-1 text-sm text-destructive" role="alert">{validationErrors.phone}</p>}
             </div>
             <div>
-              <label htmlFor="booking-address" className="block text-sm font-semibold text-gray-900 mb-2">
-                Address <span className="font-normal text-gray-500">(optional)</span>
+              <label htmlFor="booking-address" className="mb-2 block text-sm font-semibold text-foreground">
+                Address <span className="font-normal text-muted-foreground">(optional)</span>
               </label>
               <input
                 id="booking-address"
@@ -349,7 +345,7 @@ const BookingForm = ({ onSubmit, onCancel, technicianId, submitting = false, sub
                 autoComplete="street-address"
                 value={formData.address}
                 onChange={handleInputChange}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-sky-500"
+                className="min-h-11 w-full rounded-lg border border-input bg-background px-4 py-2 text-foreground focus:outline-none focus:ring-2 focus:ring-ring"
                 placeholder="123 Main St, City, State"
               />
             </div>
@@ -358,36 +354,36 @@ const BookingForm = ({ onSubmit, onCancel, technicianId, submitting = false, sub
 
         {/* Step 5: Review */}
         {step === 5 && (
-          <div className="space-y-4 bg-gray-50 p-6 rounded-lg">
-            <h3 className="font-semibold text-gray-900 mb-4">Review Your Booking</h3>
+          <div className="space-y-4 rounded-lg bg-muted/40 p-4 sm:p-6">
+            <h3 className="mb-4 font-semibold text-foreground">Review your booking</h3>
             <div className="space-y-3 text-sm">
-              <div className="flex justify-between">
-                <span className="text-gray-600">Device Type:</span>
-                <span className="font-semibold text-gray-900">{getSelectedCategory()?.name}</span>
+              <div className="flex flex-wrap justify-between gap-2">
+                <span className="text-muted-foreground">Device type:</span>
+                <span className="font-semibold text-foreground">{getSelectedCategory()?.name}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600">Issue:</span>
-                <span className="font-semibold text-gray-900">{formData.issue}</span>
+              <div className="flex flex-wrap justify-between gap-2">
+                <span className="text-muted-foreground">Issue:</span>
+                <span className="font-semibold text-foreground">{formData.issue}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600">Priority:</span>
-                <span className="font-semibold text-gray-900">{repairPriorities.find(p => p.value === formData.priority)?.label}</span>
+              <div className="flex flex-wrap justify-between gap-2">
+                <span className="text-muted-foreground">Priority:</span>
+                <span className="font-semibold text-foreground">{repairPriorities.find(p => p.value === formData.priority)?.label}</span>
               </div>
-              <div className="border-t pt-3 flex justify-between">
-                <span className="text-gray-600">Date & Time:</span>
-                <span className="font-semibold text-gray-900">{formData.date} at {formData.time}</span>
+              <div className="flex flex-wrap justify-between gap-2 border-t border-border pt-3">
+                <span className="text-muted-foreground">Date &amp; time:</span>
+                <span className="font-semibold text-foreground">{formData.date} at {formData.time}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600">Name:</span>
-                <span className="font-semibold text-gray-900">{formData.firstName} {formData.lastName}</span>
+              <div className="flex flex-wrap justify-between gap-2">
+                <span className="text-muted-foreground">Name:</span>
+                <span className="font-semibold text-foreground">{formData.firstName} {formData.lastName}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600">Email:</span>
-                <span className="font-semibold text-gray-900">{formData.email}</span>
+              <div className="flex flex-wrap justify-between gap-2">
+                <span className="text-muted-foreground">Email:</span>
+                <span className="font-semibold text-foreground">{formData.email}</span>
               </div>
-              <div className="flex justify-between">
-                <span className="text-gray-600">Phone:</span>
-                <span className="font-semibold text-gray-900">{formData.phone}</span>
+              <div className="flex flex-wrap justify-between gap-2">
+                <span className="text-muted-foreground">Phone:</span>
+                <span className="font-semibold text-foreground">{formData.phone}</span>
               </div>
             </div>
           </div>
@@ -395,13 +391,13 @@ const BookingForm = ({ onSubmit, onCancel, technicianId, submitting = false, sub
       </div>
 
       {/* Navigation Buttons */}
-      {submitError && <p className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700" role="alert">{submitError}</p>}
+      {submitError && <p className="mb-4 rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive" role="alert">{submitError}</p>}
       <div className="flex gap-4">
         <button
           type="button"
           onClick={handlePrevStep}
           disabled={step === 1}
-          className="flex-1 px-6 py-3 border border-gray-300 text-gray-900 font-semibold rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          className="min-h-11 flex-1 rounded-lg border border-border px-6 py-3 font-semibold text-foreground transition-colors hover:bg-accent disabled:cursor-not-allowed disabled:opacity-50"
         >
           ← Previous
         </button>
@@ -409,7 +405,7 @@ const BookingForm = ({ onSubmit, onCancel, technicianId, submitting = false, sub
           <button
             type="button"
             onClick={handleNextStep}
-            className="flex-1 px-6 py-3 bg-sky-500 hover:bg-sky-600 text-white font-semibold rounded-lg transition-colors"
+            className="min-h-11 flex-1 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
           >
             Next →
           </button>
@@ -418,7 +414,7 @@ const BookingForm = ({ onSubmit, onCancel, technicianId, submitting = false, sub
             type="button"
             onClick={handleSubmit}
             disabled={submitting}
-            className="flex-1 px-6 py-3 bg-green-500 hover:bg-green-600 disabled:cursor-not-allowed disabled:opacity-60 text-white font-semibold rounded-lg transition-colors"
+            className="min-h-11 flex-1 rounded-lg bg-primary px-6 py-3 font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {submitting ? 'Submitting request…' : 'Submit Repair Request'}
           </button>
@@ -429,7 +425,7 @@ const BookingForm = ({ onSubmit, onCancel, technicianId, submitting = false, sub
         <button
           type="button"
           onClick={onCancel}
-          className="w-full mt-3 px-6 py-2 text-gray-600 hover:text-gray-900 font-semibold transition-colors"
+          className="mt-3 min-h-11 w-full px-6 py-2 font-semibold text-muted-foreground transition-colors hover:text-foreground"
         >
           Cancel
         </button>

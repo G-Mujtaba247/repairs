@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Copy, Calendar, User } from "lucide-react";
 import Loading from "../components/Loading";
 import NotFoundPage from '../components/NotFoundPage';
+import { brand } from '../data/siteContent';
 
 const DynamicWebpage = () => {
     const { slug } = useParams();
@@ -25,7 +26,7 @@ const DynamicWebpage = () => {
                     setPage(response.data.webpage);
                     // Dynamically set document title if available
                     if (response.data.webpage.title) {
-                        document.title = `${response.data.webpage.title}`;
+                        document.title = `${response.data.webpage.title} | ${brand.name}`;
                     }
                 } else {
                     throw new Error("No data received");
@@ -72,10 +73,14 @@ const DynamicWebpage = () => {
 
                         {/* Meta/Subtitle if available, purely decorative for now if not in API response */}
                         <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground font-medium">
-                            <div className="flex items-center gap-1">
-                                <Calendar className="h-4 w-4" />
-                                <span>{new Date().toLocaleDateString()}</span>
-                            </div>
+                            {(page.updatedAt || page.createdAt) && (
+                                <div className="flex items-center gap-1">
+                                    <Calendar className="h-4 w-4" />
+                                    <time dateTime={page.updatedAt || page.createdAt}>
+                                        {new Date(page.updatedAt || page.createdAt).toLocaleDateString()}
+                                    </time>
+                                </div>
+                            )}
                             {page.author && (
                                 <>
                                     <span>•</span>

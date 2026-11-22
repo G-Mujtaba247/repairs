@@ -24,10 +24,10 @@ const StatusBadge = ({ status }) => {
 
 // ── Skeleton row ──────────────────────────────────────────────────────────────
 const BookingSkeleton = () => (
-  <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5 animate-pulse">
-    <div className="h-5 bg-slate-200 dark:bg-slate-700 rounded w-1/3 mb-3" />
-    <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-1/2 mb-2" />
-    <div className="h-3 bg-slate-200 dark:bg-slate-700 rounded w-1/4" />
+  <div className="bg-card  border border-border  rounded-xl p-5 animate-pulse">
+    <div className="h-5 bg-muted  rounded w-1/3 mb-3" />
+    <div className="h-4 bg-muted  rounded w-1/2 mb-2" />
+    <div className="h-3 bg-muted  rounded w-1/4" />
   </div>
 );
 
@@ -90,23 +90,23 @@ const TechnicianDashboard = () => {
 
   return (
     <WebLayout>
-      <main className="min-h-screen bg-slate-50 dark:bg-slate-900 py-10 px-4">
+      <main className="min-h-screen bg-muted  py-10 px-4">
         <div className="max-w-4xl mx-auto space-y-8">
 
           {/* Header */}
           <div className="flex flex-wrap justify-between gap-4 items-end">
             <div>
-              <p className="text-sky-600 font-semibold text-sm">Technician workspace</p>
-              <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
+              <p className="text-primary font-semibold text-sm">Technician workspace</p>
+              <h1 className="text-3xl font-bold text-foreground ">
                 Welcome, {user?.name ?? 'Technician'} 👋
               </h1>
-              <p className="text-slate-500 dark:text-slate-400 mt-1">
+              <p className="text-muted-foreground  mt-1">
                 Manage your incoming booking requests.
               </p>
             </div>
             <button
               onClick={() => { logout(); window.location.href = '/auth'; }}
-              className="text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 text-sm font-medium transition-colors"
+              className="text-muted-foreground hover:text-foreground dark:hover:text-muted-foreground text-sm font-medium transition-colors"
             >
               Sign out
             </button>
@@ -114,7 +114,7 @@ const TechnicianDashboard = () => {
 
           {/* Error */}
           {error && (
-            <p className="bg-red-50 dark:bg-red-950 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-800 p-4 rounded-xl text-sm">
+            <p className="bg-destructive/10  text-destructive  border border-destructive/30  p-4 rounded-xl text-sm">
               {error}
             </p>
           )}
@@ -130,11 +130,11 @@ const TechnicianDashboard = () => {
               ].map(({ label, value, icon: Icon }) => (
                 <div
                   key={label}
-                  className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-4 text-center"
+                  className="bg-card  border border-border  rounded-xl p-4 text-center"
                 >
-                  <Icon size={20} className="text-sky-500 mx-auto mb-1" />
-                  <p className="text-2xl font-bold text-slate-900 dark:text-white">{value}</p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">{label}</p>
+                  <Icon size={20} className="text-primary mx-auto mb-1" />
+                  <p className="text-2xl font-bold text-foreground ">{value}</p>
+                  <p className="text-xs text-muted-foreground ">{label}</p>
                 </div>
               ))}
             </div>
@@ -142,7 +142,7 @@ const TechnicianDashboard = () => {
 
           {/* Booking list */}
           <div className="space-y-4">
-            <h2 className="text-lg font-semibold text-slate-700 dark:text-slate-300">
+            <h2 className="text-lg font-semibold text-foreground ">
               Booking Requests
             </h2>
 
@@ -157,24 +157,24 @@ const TechnicianDashboard = () => {
             {!loading && bookings.map(booking => (
               <article
                 key={booking._id}
-                className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5 flex flex-wrap justify-between gap-4 hover:shadow-md transition-shadow"
+                className="bg-card  border border-border  rounded-xl p-5 flex flex-wrap justify-between gap-4 hover:shadow-md transition-shadow"
               >
                 <div className="space-y-1 min-w-0">
-                  <h3 className="font-bold text-slate-900 dark:text-white truncate">
+                  <h3 className="font-bold text-foreground  truncate">
                     {booking.serviceRequested}
                   </h3>
-                  <p className="text-slate-600 dark:text-slate-300 text-sm flex items-center gap-1.5">
+                  <p className="text-muted-foreground  text-sm flex items-center gap-1.5">
                     <User size={12} />
                     {booking.customerId?.name}
                     {(booking.customerId?.phone || booking.customerId?.email) && (
                       <> · {booking.customerId.phone || booking.customerId.email}</>
                     )}
                   </p>
-                  <p className="text-xs text-slate-400 flex items-center gap-1.5">
+                  <p className="text-xs text-muted-foreground flex items-center gap-1.5">
                     <Calendar size={12} />
                     {booking.scheduledDate} at {booking.scheduledTime}
                   </p>
-                  <p className="text-xs text-slate-400">{booking.deviceCategory}</p>
+                  <p className="text-xs text-muted-foreground">{booking.deviceCategory}</p>
                 </div>
 
                 <div className="flex flex-col items-end justify-between gap-2 shrink-0">
@@ -187,7 +187,7 @@ const TechnicianDashboard = () => {
                         <ActionButton
                           onClick={() => updateStatus(booking._id, 'accepted')}
                           loading={updating === booking._id}
-                          className="bg-emerald-500 hover:bg-emerald-600"
+                          className="bg-primary hover:bg-primary/90"
                           icon={<CheckCircle2 size={14} />}
                         >
                           Accept
@@ -195,7 +195,7 @@ const TechnicianDashboard = () => {
                         <ActionButton
                           onClick={() => updateStatus(booking._id, 'rejected')}
                           loading={updating === booking._id}
-                          className="bg-red-500 hover:bg-red-600"
+                          className="bg-destructive hover:bg-destructive/90"
                           icon={<XCircle size={14} />}
                         >
                           Reject
@@ -206,7 +206,7 @@ const TechnicianDashboard = () => {
                       <ActionButton
                         onClick={() => updateStatus(booking._id, 'in_progress')}
                         loading={updating === booking._id}
-                        className="bg-sky-500 hover:bg-sky-600"
+                        className="bg-primary hover:bg-primary/90"
                         icon={<Loader2 size={14} />}
                       >
                         Start work
@@ -216,7 +216,7 @@ const TechnicianDashboard = () => {
                       <ActionButton
                         onClick={() => updateStatus(booking._id, 'completed')}
                         loading={updating === booking._id}
-                        className="bg-emerald-500 hover:bg-emerald-600"
+                        className="bg-primary hover:bg-primary/90"
                         icon={<CheckCircle2 size={14} />}
                       >
                         Mark complete
@@ -229,12 +229,12 @@ const TechnicianDashboard = () => {
 
             {/* Empty state */}
             {!loading && bookings.length === 0 && !error && (
-              <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-12 text-center">
-                <Wrench className="text-slate-300 mx-auto mb-4" size={40} />
-                <h3 className="font-semibold text-slate-700 dark:text-slate-300 mb-2">
+              <div className="bg-card  border border-border  rounded-xl p-12 text-center">
+                <Wrench className="text-muted-foreground mx-auto mb-4" size={40} />
+                <h3 className="font-semibold text-foreground  mb-2">
                   No booking requests yet
                 </h3>
-                <p className="text-slate-500 dark:text-slate-400 text-sm">
+                <p className="text-muted-foreground  text-sm">
                   Requests will appear here once customers book your services.
                 </p>
               </div>
@@ -252,7 +252,7 @@ const ActionButton = ({ onClick, loading, className, icon, children }) => (
   <button
     onClick={onClick}
     disabled={loading}
-    className={`inline-flex items-center gap-1 text-white rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors disabled:opacity-50 ${className}`}
+    className={`inline-flex items-center gap-1 text-background rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors disabled:opacity-50 ${className}`}
   >
     {loading ? <Loader2 size={14} className="animate-spin" /> : icon}
     {children}

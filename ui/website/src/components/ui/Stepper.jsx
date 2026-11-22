@@ -12,7 +12,7 @@ const Stepper = ({ steps = [], current = 0 }) => {
               <div
                 className={cn(
                   'rounded-full w-8 h-8 flex items-center justify-center text-sm font-semibold transition-all',
-                  state === 'complete' ? 'bg-primary text-white' : state === 'current' ? 'bg-primary/10 text-primary border border-primary' : 'bg-muted/30 text-muted-foreground'
+                  state === 'complete' ? 'bg-primary text-background' : state === 'current' ? 'bg-primary/10 text-primary border border-primary' : 'bg-muted/30 text-muted-foreground'
                 )}
               >
                 {state === 'complete' ? '✓' : i + 1}

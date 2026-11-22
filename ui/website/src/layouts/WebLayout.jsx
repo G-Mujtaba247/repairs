@@ -5,9 +5,9 @@ const WebLayout = ({ children }) => {
     return (
         <div className="min-h-screen flex flex-col">
             <Navbar />
-            <div className="flex-1 pt-20 px-4 flex flex-col">
+            <main id="main-content" className="flex-1 pt-16">
                 {children}
-            </div>
+            </main>
             <Footer />
         </div>
     )

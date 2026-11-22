@@ -38,6 +38,8 @@ import { BOOKING_CREATE, CONTACTUS_DETAIL } from '../resources/server_apis'
 import { useForm } from 'react-hook-form'
 import { toast } from 'sonner'
 import { validateEmail, validatePhone } from '../lib/validations'
+import { repairCategories } from '../resources/designSystem'
+import { contactContent, homeContent } from '../data/siteContent'
 
 const Contact = () => {
     const [contactUs, setContactUs] = useState({});
@@ -46,64 +48,40 @@ const Contact = () => {
     const [ emailMessage, setEmailMessage ] = useState('')
     const [category, setCategory] = useState('');
     const [loading, setLoading] = useState(false);
+    const [contactLoading, setContactLoading] = useState(true);
+    const [contactError, setContactError] = useState('');
+    const [categoryError, setCategoryError] = useState('');
 
     useEffect(() => {
         const fetchContactDetails = async () => {
             try {
                 const response = await axios.get(CONTACTUS_DETAIL);
-                if (response.data.status == true) {
-                    console.log(response.data.contactUs[0]);
-                    setContactUs(response.data.contactUs[0]);
-                    response.data.contactUs[0].faqs && setFAQS(response.data.contactUs[0].faqs);
+                const details = response.data?.contactUs?.[0];
+                if (response.data?.status === true && details) {
+                    setContactUs(details);
+                    setFAQS(Array.isArray(details.faqs) ? details.faqs : []);
                 } else {
-                    setContactUs({});
-                    console.error("Failed to fetch contact us details");
+                    throw new Error('Contact details are unavailable.');
                 }
             } catch (error) {
                 console.error("Error fetching contact:", error);
-                toast.error("Failed to load contact information");
+                setContactError('Contact details are temporarily unavailable. You can still submit a repair request.');
+            } finally {
+                setContactLoading(false);
             }
         }
         fetchContactDetails();
     }, []);
 
     const handleSubmitBooking = async (data) => {
-        // Validation
-        if (!data.firstName?.trim()) {
-            toast.error("First name is required");
-            return;
-        }
-        if (!data.lastName?.trim()) {
-            toast.error("Last name is required");
-            return;
-        }
-        if (!data.email?.trim()) {
-            toast.error("Email is required");
-            return;
-        }
-        if (!validateEmail(data.email)) {
-            toast.error("Please enter a valid email address");
-            return;
-        }
-        if (!data.phone?.trim()) {
-            toast.error("Phone number is required");
-            return;
-        }
-        if (!validatePhone(data.phone)) {
-            toast.error("Please enter a valid phone number");
-            return;
-        }
-        if (!data.message?.trim()) {
-            toast.error("Please describe your issue");
-            return;
-        }
         if (!category) {
-            toast.error("Please select an appliance category");
+            setCategoryError('Select a device category.');
             return;
         }
 
         try {
-            setLoading(true)
+            setLoading(true);
+            setCategoryError('');
             const bookingDetails = {
                 firstName: data.firstName.trim(),
                 lastName: data.lastName.trim(),
@@ -115,21 +93,21 @@ const Contact = () => {
             }
 
             const response = await axios.post(BOOKING_CREATE, bookingDetails)
-            if (response.data.status == true) {
-                toast.success(response.data.message);
-                setEmailMessage(response.data?.message);
+            if (response.data?.status === true) {
+                const message = response.data?.message || 'Your request was received.';
+                toast.success(message);
+                setEmailMessage(message);
                 reset();
                 setCategory('');
-                setLoading(false)
             } else {
-                toast.error(response.data.message);
-                setLoading(false)
+                throw new Error(response.data?.message || 'Unable to submit your repair request.');
             }
         } catch (error) {
-            console.error(error);
-            const errorMessage = error.response?.data?.message || "Network error";
+            console.error('Error submitting repair request:', error);
+            const errorMessage = error.response?.data?.message || error.message || "Network error";
             toast.error(errorMessage);
-            setLoading(false)
+        } finally {
+            setLoading(false);
         }
     }
 
@@ -137,68 +115,86 @@ const Contact = () => {
         <WebLayout>
             <div className="min-h-screen bg-background text-foreground">
                 {/* Banner Section */}
-                <section className="relative h-[300px] w-full bg-gradient-to-r from-slate-900 to-slate-800 flex items-center justify-center overflow-hidden">
-                    <div className="absolute inset-0 bg-black/20" />
-                    <div className="relative z-10 text-center px-4">
-                        <h1 className="text-4xl md:text-6xl font-bold text-white mb-4 tracking-tight">
-                            Schedule Your Repair
+                <section className="flex min-h-[280px] w-full items-center justify-center overflow-hidden bg-foreground px-4 py-14 text-background">
+                    <div className="mx-auto max-w-3xl text-center">
+                        <h1 className="mb-4 text-4xl font-bold tracking-tight text-background sm:text-5xl">
+                            {contactContent.title}
                         </h1>
-                        <p className="text-lg md:text-xl text-slate-200 max-w-2xl mx-auto">
-                            Don't let a broken appliance disrupt your day. Contact us for fast, reliable service.
+                        <p className="mx-auto max-w-2xl text-lg text-background/80 sm:text-xl">
+                            {contactContent.description}
                         </p>
                     </div>
                 </section>
 
-                <div className="container mx-auto px-4 py-12 md:py-20 space-y-20">
+                <div className="container mx-auto space-y-16 px-4 py-12 md:py-20">
                     {/* Contact Info & Form Section */}
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
                         {/* Contact Information */}
                         <div className="space-y-8">
                             <div>
                                 <h2 className="text-3xl font-bold tracking-tight mb-4">Get in Touch</h2>
-                                <p className="text-muted-foreground text-lg">
-                                    Need an urgent repair or have a question? Our team is ready to help.
+                                <p className="text-lg text-muted-foreground">
+                                    Use the form to share your contact details and repair information.
                                 </p>
                             </div>
 
                             <div className="space-y-6">
-                                <Card className="border-none shadow-md bg-card/50 backdrop-blur-sm">
+                                {contactError && (
+                                    <Alert role="status">
+                                        <AlertCircle aria-hidden="true" />
+                                        <AlertTitle>Contact details unavailable</AlertTitle>
+                                        <AlertDescription>{contactError}</AlertDescription>
+                                    </Alert>
+                                )}
+                                {contactLoading && (
+                                    <div className="space-y-3" aria-label="Loading contact details">
+                                        <div className="h-20 animate-pulse rounded-xl bg-muted" />
+                                        <div className="h-20 animate-pulse rounded-xl bg-muted" />
+                                    </div>
+                                )}
+                                {!contactLoading && contactUs.email && (
+                                <Card className="border-border bg-card shadow-sm">
                                     <CardContent className="flex items-center gap-4 p-6">
-                                        <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                                            <Mail className="h-6 w-6" />
+                                        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+                                            <Mail className="h-6 w-6" aria-hidden="true" />
                                         </div>
                                         <div>
                                             <h3 className="font-semibold text-lg">Email Us</h3>
-                                            <p className="text-muted-foreground">{contactUs.email}</p>
+                                            <a className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline" href={`mailto:${contactUs.email}`}>{contactUs.email}</a>
                                         </div>
                                     </CardContent>
                                 </Card>
+                                )}
 
-                                <Card className="border-none shadow-md bg-card/50 backdrop-blur-sm">
+                                {!contactLoading && contactUs.phone && (
+                                <Card className="border-border bg-card shadow-sm">
                                     <CardContent className="flex items-center gap-4 p-6">
-                                        <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                                            <Phone className="h-6 w-6" />
+                                        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+                                            <Phone className="h-6 w-6" aria-hidden="true" />
                                         </div>
                                         <div>
                                             <h3 className="font-semibold text-lg">Call Us</h3>
-                                            <p className="text-muted-foreground">{contactUs.phone}</p>
+                                            <a className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline" href={`tel:${contactUs.phone}`}>{contactUs.phone}</a>
                                         </div>
                                     </CardContent>
                                 </Card>
+                                )}
 
-                                <Card className="border-none shadow-md bg-card/50 backdrop-blur-sm">
+                                {!contactLoading && contactUs.address && (
+                                <Card className="border-border bg-card shadow-sm">
                                     <CardContent className="flex items-center gap-4 p-6">
-                                        <div className="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                                            <MapPin className="h-6 w-6" />
+                                        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-primary">
+                                            <MapPin className="h-6 w-6" aria-hidden="true" />
                                         </div>
                                         <div>
-                                            <h3 className="font-semibold text-lg">Visit Us</h3>
+                                            <h3 className="font-semibold text-lg">Address</h3>
                                             <p className="text-muted-foreground">
                                                 {contactUs.address}
                                             </p>
                                         </div>
                                     </CardContent>
                                 </Card>
+                                )}
                             </div>
                         </div>
 
@@ -224,52 +220,60 @@ const Contact = () => {
                                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                         <div className="space-y-2">
                                             <Label htmlFor="firstName">First name</Label>
-                                            <Input {...register('firstName')} id="firstName" placeholder="John" />
+                                            <Input {...register('firstName', { validate: value => value.trim() ? true : 'First name is required.' })} id="firstName" autoComplete="given-name" aria-invalid={Boolean(errors.firstName)} aria-describedby={errors.firstName ? 'firstName-error' : undefined} />
+                                            {errors.firstName && <p id="firstName-error" className="text-sm text-destructive" role="alert">{errors.firstName.message}</p>}
                                         </div>
                                         <div className="space-y-2">
                                             <Label htmlFor="lastName">Last name</Label>
-                                            <Input {...register('lastName')} id="lastName" placeholder="Doe" />
+                                            <Input {...register('lastName', { validate: value => value.trim() ? true : 'Last name is required.' })} id="lastName" autoComplete="family-name" aria-invalid={Boolean(errors.lastName)} aria-describedby={errors.lastName ? 'lastName-error' : undefined} />
+                                            {errors.lastName && <p id="lastName-error" className="text-sm text-destructive" role="alert">{errors.lastName.message}</p>}
                                         </div>
                                     </div>
                                     <div className="space-y-2">
                                         <Label htmlFor="email">Email</Label>
-                                        <Input {...register('email')} id="email" type="email" placeholder="john@example.com" />
+                                        <Input {...register('email', { validate: value => !value.trim() ? 'Email is required.' : validateEmail(value) || 'Enter a valid email address.' })} id="email" type="email" autoComplete="email" aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? 'email-error' : undefined} />
+                                        {errors.email && <p id="email-error" className="text-sm text-destructive" role="alert">{errors.email.message}</p>}
                                     </div>
                                     <div className="space-y-2">
-                                        <Label htmlFor="phone">Phone no#</Label>
-                                        <Input {...register('phone')} id="phone" type="text" placeholder="+(513) 783 346" />
+                                        <Label htmlFor="phone">Phone number</Label>
+                                        <Input {...register('phone', { validate: value => !value.trim() ? 'Phone number is required.' : validatePhone(value) || 'Enter a valid phone number.' })} id="phone" type="tel" autoComplete="tel" aria-invalid={Boolean(errors.phone)} aria-describedby={errors.phone ? 'phone-error' : undefined} />
+                                        {errors.phone && <p id="phone-error" className="text-sm text-destructive" role="alert">{errors.phone.message}</p>}
                                     </div>
                                     <div className="space-y-2">
-                                        <Label htmlFor="phone">Appliance category</Label>
-                                        <Select onValueChange={(e) => setCategory(e)} value={category}>
-                                            <SelectTrigger className="w-full">
+                                        <Label htmlFor="device-category">Device category</Label>
+                                        <Select onValueChange={(value) => { setCategory(value); setCategoryError(''); }} value={category}>
+                                            <SelectTrigger id="device-category" className="min-h-11 w-full" aria-invalid={Boolean(categoryError)} aria-describedby={categoryError ? 'category-error' : undefined}>
                                                 <SelectValue placeholder="Select a category" />
                                             </SelectTrigger>
                                             <SelectContent>
                                                 <SelectGroup>
                                                     <SelectLabel>Categories</SelectLabel>
-                                                    <SelectItem value="ac">AC</SelectItem>
-                                                    <SelectItem value="dryer">Dryer</SelectItem>
-                                                    <SelectItem value="refrigerator">Refrigerator</SelectItem>
-                                                    <SelectItem value="microwave">Microwave</SelectItem>
-                                                    <SelectItem value="oven">Oven</SelectItem>
+                                                    {repairCategories.map((repairCategory) => (
+                                                        <SelectItem key={repairCategory.id} value={repairCategory.name}>
+                                                            {repairCategory.name}
+                                                        </SelectItem>
+                                                    ))}
                                                 </SelectGroup>
                                             </SelectContent>
                                         </Select>
+                                        {categoryError && <p id="category-error" className="text-sm text-destructive" role="alert">{categoryError}</p>}
                                     </div>
                                     <div className="space-y-2">
-                                        <Label htmlFor="subject">Appliance issue</Label>
-                                        <Input {...register('applianceIssue')} id="subject" placeholder="e.g., Washing machine not draining" />
+                                        <Label htmlFor="subject">Main issue</Label>
+                                        <Input {...register('applianceIssue')} id="subject" />
                                     </div>
                                     <div className="space-y-2">
                                         <Label htmlFor="message">Message</Label>
                                         <Textarea
-                                            {...register('message')}
-                                            placeholder="Describe the problem in detail..."
+                                            {...register('message', { validate: value => value.trim() ? true : 'Describe the repair you need.' })}
+                                            id="message"
+                                            aria-invalid={Boolean(errors.message)}
+                                            aria-describedby={errors.message ? 'message-error' : undefined}
                                             className="min-h-[150px]"
                                         />
+                                        {errors.message && <p id="message-error" className="text-sm text-destructive" role="alert">{errors.message.message}</p>}
                                     </div>
-                                    <Button type="submit" className="w-full md:w-auto" disabled={loading}>
+                                    <Button type="submit" className="min-h-11 w-full md:w-auto" disabled={loading}>
                                         <Send className="mr-2 h-4 w-4" /> Book Appointment
                                     </Button>
                                 </form>
@@ -289,7 +293,7 @@ const Contact = () => {
                             </div>
 
                             <Accordion type="single" collapsible className="w-full">
-                                {faqs.map((faq, index) => (
+                                {(faqs.length > 0 ? faqs : homeContent.faqs).map((faq, index) => (
                                     <AccordionItem key={index} value={`item-${index}`}>
                                         <AccordionTrigger className="text-left text-lg font-medium">
                                             {faq.question}
@@ -303,27 +307,26 @@ const Contact = () => {
                         </div>
 
                         {/* Map */}
+                        {contactUs.map && (
                         <div className="space-y-6">
                             <div>
                                 <h2 className="text-3xl font-bold tracking-tight mb-4">Find Us on Map</h2>
-                                <p className="text-muted-foreground">
-                                    Visit our office in the heart of Lahore.
-                                </p>
+                                <p className="text-muted-foreground">{contactUs.address || contactContent.locationTitle}</p>
                             </div>
-                            {contactUs.map &&
-                                <div className="h-[400px] w-full rounded-xl overflow-hidden shadow-lg border border-muted">
-                                    <iframe
-                                        src={contactUs.map}
-                                        width="100%"
-                                        height="100%"
-                                        style={{ border: 0 }}
-                                        allowFullScreen=""
-                                        loading="lazy"
-                                        referrerPolicy="no-referrer-when-downgrade"
-                                        title="Lahore Map"
-                                    ></iframe>
-                                </div>}
+                            <div className="h-[320px] w-full overflow-hidden rounded-xl border border-border shadow-sm sm:h-[400px]">
+                                <iframe
+                                    src={contactUs.map}
+                                    width="100%"
+                                    height="100%"
+                                    style={{ border: 0 }}
+                                    allowFullScreen=""
+                                    loading="lazy"
+                                    referrerPolicy="no-referrer-when-downgrade"
+                                    title={contactUs.address ? `Map showing ${contactUs.address}` : 'Map showing service location'}
+                                ></iframe>
+                            </div>
                         </div>
+                        )}
                     </div>
                 </div>
             </div>

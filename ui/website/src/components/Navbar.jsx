@@ -1,21 +1,24 @@
-import React, { useState, useEffect } from 'react';
-import { NavLink, Link, useNavigate } from 'react-router';
-import { Wrench, Menu, X, LogIn, LayoutDashboard, LogOut, ChevronRight } from 'lucide-react';
-import ThemeToggle from './ui/ThemeToggle';
+import { useEffect, useState } from 'react';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router';
+import { ChevronRight, LayoutDashboard, LogIn, LogOut, Menu, Wrench, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { brand } from '../data/siteContent';
+import ThemeToggle from './ui/ThemeToggle';
 
 const NAV_LINKS = [
-  { to: '/',                label: 'Home',              exact: true },
+  { to: '/', label: 'Home', exact: true },
   { to: '/find-technician', label: 'Find Technicians' },
-  { to: '/about',           label: 'About' },
-  { to: '/contact',         label: 'Contact' },
+  { to: '/about', label: 'About' },
+  { to: '/contact', label: 'Contact' },
 ];
 
 const Navbar = () => {
   const { isLoggedIn, isTechnician, user, logout } = useAuth();
-  const navigate  = useNavigate();
-  const [open,     setOpen]     = useState(false); // mobile menu
-  const [scrolled, setScrolled] = useState(false); // scroll-based shadow
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const dashboardPath = isTechnician ? '/technician-dashboard' : '/customer-dashboard';
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 10);
@@ -23,10 +26,7 @@ const Navbar = () => {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Close menu on route change
-  const handleNav = () => setOpen(false);
-
-  const dashboardPath = isTechnician ? '/technician-dashboard' : '/customer-dashboard';
+  useEffect(() => setOpen(false), [location.pathname]);
 
   const handleLogout = () => {
     logout();
@@ -34,191 +34,130 @@ const Navbar = () => {
     navigate('/');
   };
 
+  const linkClass = ({ isActive }) =>
+    `flex min-h-11 items-center rounded-lg px-3 text-sm font-medium transition-colors ${
+      isActive
+        ? 'bg-primary/10 text-primary'
+        : 'text-muted-foreground hover:bg-accent/50 hover:text-foreground'
+    }`;
+
   return (
     <>
-      {/* Skip-to-content link for keyboard users */}
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 z-[9999] bg-sky-500 text-white px-4 py-2 rounded-lg font-semibold"
+        className="sr-only rounded-lg bg-primary px-4 py-3 font-semibold text-primary-foreground focus:absolute focus:left-4 focus:top-4 focus:z-[9999] focus:not-sr-only"
       >
         Skip to content
       </a>
 
       <header
-        className={`fixed top-0 left-0 right-0 z-50 transition-all duration-200 ${
-          scrolled
-            ? 'bg-background/95 backdrop-blur-md shadow-sm border-b border-border/50'
-            : 'bg-background/70 backdrop-blur-sm'
+        className={`fixed left-0 right-0 top-0 z-50 border-b border-border/50 transition-colors ${
+          scrolled ? 'bg-background/95 shadow-sm backdrop-blur-md' : 'bg-background/90 backdrop-blur-sm'
         }`}
-        role="banner"
       >
         <nav
-          className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between"
+          className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8"
           aria-label="Main navigation"
         >
-          {/* Logo */}
           <Link
             to="/"
-            onClick={handleNav}
-            className="flex items-center gap-2 group shrink-0"
-            aria-label="RepairHub — go to homepage"
+            className="group flex shrink-0 items-center gap-2"
+            aria-label={`${brand.name} — go to homepage`}
           >
-            <div className="bg-sky-500 text-white p-1.5 rounded-lg group-hover:bg-sky-600 transition-colors">
-              <Wrench className="w-4 h-4" />
-            </div>
-            <span className="font-bold text-lg tracking-tight text-foreground">
-              Repair<span className="text-sky-500">Hub</span>
+            <span className="rounded-lg bg-primary p-1.5 text-primary-foreground transition-colors group-hover:bg-primary/90">
+              <Wrench className="h-4 w-4" aria-hidden="true" />
             </span>
+            <span className="text-lg font-bold tracking-tight text-foreground">{brand.name}</span>
           </Link>
 
-          {/* Desktop nav links */}
-          <ul className="hidden md:flex items-center gap-1" role="list">
+          <ul className="hidden items-center gap-1 md:flex">
             {NAV_LINKS.map(({ to, label, exact }) => (
               <li key={to}>
-                <NavLink
-                  to={to}
-                  end={exact}
-                  className={({ isActive }) =>
-                    `px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
-                      isActive
-                        ? 'text-sky-600 bg-sky-50 dark:bg-sky-950/50'
-                        : 'text-muted-foreground hover:text-foreground hover:bg-accent/50'
-                    }`
-                  }
-                >
-                  {label}
-                </NavLink>
+                <NavLink to={to} end={exact} className={linkClass}>{label}</NavLink>
               </li>
             ))}
           </ul>
 
-          {/* Desktop right-side actions */}
-          <div className="hidden md:flex items-center gap-2">
+          <div className="hidden items-center gap-2 md:flex">
             <ThemeToggle />
-
             {isLoggedIn ? (
               <>
-                <Link
-                  to={dashboardPath}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors"
-                >
-                  <LayoutDashboard size={15} />
+                <Link to={dashboardPath} className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground">
+                  <LayoutDashboard size={16} aria-hidden="true" />
                   Dashboard
                 </Link>
-                <button
-                  onClick={handleLogout}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors"
-                  aria-label="Sign out"
-                >
-                  <LogOut size={15} />
+                <button type="button" onClick={handleLogout} className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground">
+                  <LogOut size={16} aria-hidden="true" />
                   Sign out
                 </button>
               </>
             ) : (
               <>
-                <Link
-                  to="/auth"
-                  className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors"
-                >
-                  <LogIn size={15} />
+                <Link to="/auth" className="inline-flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground">
+                  <LogIn size={16} aria-hidden="true" />
                   Sign in
                 </Link>
-                <Link
-                  to="/find-technician"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-sm font-semibold transition-colors"
-                >
-                  Book Repair
-                  <ChevronRight size={14} />
+                <Link to="/find-technician" className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90">
+                  Find a Technician
+                  <ChevronRight size={16} aria-hidden="true" />
                 </Link>
               </>
             )}
           </div>
 
-          {/* Mobile: theme toggle + hamburger */}
-          <div className="flex md:hidden items-center gap-2">
+          <div className="flex items-center gap-1 md:hidden">
             <ThemeToggle />
             <button
-              onClick={() => setOpen(o => !o)}
+              type="button"
+              onClick={() => setOpen(value => !value)}
               aria-label={open ? 'Close menu' : 'Open menu'}
               aria-expanded={open}
               aria-controls="mobile-menu"
-              className="p-2 rounded-lg hover:bg-accent/50 text-foreground transition-colors"
+              className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-accent"
             >
-              {open ? <X size={20} /> : <Menu size={20} />}
+              {open ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
             </button>
           </div>
         </nav>
 
-        {/* Mobile menu */}
         {open && (
-          <div
+          <nav
             id="mobile-menu"
-            className="md:hidden border-t border-border/50 bg-background/95 backdrop-blur-md px-4 pb-4 pt-2 space-y-1"
-            role="navigation"
+            className="space-y-1 border-t border-border bg-background/95 px-4 pb-4 pt-2 backdrop-blur-md md:hidden"
             aria-label="Mobile navigation"
           >
             {NAV_LINKS.map(({ to, label, exact }) => (
-              <NavLink
-                key={to}
-                to={to}
-                end={exact}
-                onClick={handleNav}
-                className={({ isActive }) =>
-                  `block px-4 py-3 rounded-lg text-sm font-medium transition-colors ${
-                    isActive
-                      ? 'text-sky-600 bg-sky-50 dark:bg-sky-950/50'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-accent/50'
-                  }`
-                }
-              >
-                {label}
-              </NavLink>
+              <NavLink key={to} to={to} end={exact} className={linkClass}>{label}</NavLink>
             ))}
-
-            <div className="border-t border-border/50 pt-3 mt-3 space-y-1">
+            <div className="mt-3 space-y-1 border-t border-border pt-3">
               {isLoggedIn ? (
                 <>
-                  <p className="px-4 py-1 text-xs text-muted-foreground">
-                    Signed in as <span className="font-semibold">{user?.name}</span>
+                  <p className="px-3 py-1 text-sm text-muted-foreground">
+                    Signed in as <span className="font-semibold text-foreground">{user?.name}</span>
                   </p>
-                  <Link
-                    to={dashboardPath}
-                    onClick={handleNav}
-                    className="flex items-center gap-2 px-4 py-3 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors"
-                  >
-                    <LayoutDashboard size={15} />
+                  <Link to={dashboardPath} className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground">
+                    <LayoutDashboard size={16} aria-hidden="true" />
                     Dashboard
                   </Link>
-                  <button
-                    onClick={handleLogout}
-                    className="w-full flex items-center gap-2 px-4 py-3 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors"
-                  >
-                    <LogOut size={15} />
+                  <button type="button" onClick={handleLogout} className="flex min-h-11 w-full items-center gap-2 rounded-lg px-3 text-sm font-medium text-destructive hover:bg-destructive/10">
+                    <LogOut size={16} aria-hidden="true" />
                     Sign out
                   </button>
                 </>
               ) : (
                 <>
-                  <Link
-                    to="/auth"
-                    onClick={handleNav}
-                    className="flex items-center gap-2 px-4 py-3 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-accent/50 transition-colors"
-                  >
-                    <LogIn size={15} />
+                  <Link to="/auth" className="flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-medium text-muted-foreground hover:bg-accent hover:text-foreground">
+                    <LogIn size={16} aria-hidden="true" />
                     Sign in
                   </Link>
-                  <Link
-                    to="/find-technician"
-                    onClick={handleNav}
-                    className="flex items-center justify-center gap-2 mx-4 py-3 rounded-lg bg-sky-500 hover:bg-sky-600 text-white text-sm font-semibold transition-colors"
-                  >
-                    Book a Repair
-                    <ChevronRight size={14} />
+                  <Link to="/find-technician" className="flex min-h-11 items-center justify-center gap-2 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
+                    Find a Technician
+                    <ChevronRight size={16} aria-hidden="true" />
                   </Link>
                 </>
               )}
             </div>
-          </div>
+          </nav>
         )}
       </header>
     </>

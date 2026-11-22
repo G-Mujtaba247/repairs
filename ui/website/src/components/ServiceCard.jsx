@@ -1,32 +1,30 @@
-import React from 'react';
-
 const ServiceCard = ({ icon, title, description, issues = [], onBook }) => {
   return (
-    <div className="h-full bg-white rounded-xl shadow-md hover:shadow-xl transition-all p-6 border border-gray-100">
-      <div className="text-5xl mb-4">{icon}</div>
-      <h3 className="text-xl font-bold text-gray-900 mb-2">{title}</h3>
-      <p className="text-gray-600 text-sm mb-4">{description}</p>
+    <article className="flex h-full flex-col rounded-xl border border-border bg-card p-6 shadow-sm transition-shadow hover:shadow-lg">
+      <div className="mb-4 text-4xl" aria-hidden="true">{icon}</div>
+      <h3 className="mb-2 text-xl font-bold text-foreground">{title}</h3>
+      <p className="mb-4 text-sm text-muted-foreground">{description}</p>
       
       {issues.length > 0 && (
         <div className="mb-6">
-          <p className="text-xs font-semibold text-gray-700 mb-2">Common Issues:</p>
-          <div className="flex flex-wrap gap-2">
+          <p className="mb-2 text-xs font-semibold text-foreground">Common issues</p>
+          <ul className="flex flex-wrap gap-2">
             {issues.slice(0, 3).map((issue, idx) => (
-              <span key={idx} className="inline-block bg-sky-50 text-sky-700 text-xs px-3 py-1 rounded-full">
+              <li key={idx} className="rounded-full bg-secondary px-3 py-1 text-xs text-secondary-foreground">
                 {issue}
-              </span>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       )}
       
       <button
         onClick={onBook}
-        className="w-full py-2 bg-sky-500 hover:bg-sky-600 text-white font-semibold rounded-lg transition-colors"
+        className="mt-auto min-h-11 w-full rounded-lg bg-primary px-4 py-2 font-semibold text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
       >
-        Book Service
+        Request this service
       </button>
-    </div>
+    </article>
   );
 };
 

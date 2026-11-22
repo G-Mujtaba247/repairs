@@ -1,16 +1,16 @@
-import React, { useState } from 'react';
-import WebLayout from '../layouts/WebLayout';
-import HeroSection from '../components/HeroSection';
-import ServiceCard from '../components/ServiceCard';
-import ServiceHighlights from '../components/ServiceHighlights';
-import TestimonialsSection from '../components/TestimonialsSection';
-import FAQSection from '../components/FAQSection';
-import BookingForm from '../components/BookingForm';
-import { repairCategories, serviceHighlights } from '../resources/designSystem';
+import { useState } from 'react';
+import { X } from 'lucide-react';
 import { toast } from 'sonner';
-import { X, Wrench } from 'lucide-react';
-import apiClient from '../services/api';
+import BookingForm from '../components/BookingForm';
+import FAQSection from '../components/FAQSection';
+import HeroSection from '../components/HeroSection';
+import HowItWorksSection from '../components/HowItWorksSection';
+import ServiceCard from '../components/ServiceCard';
+import WebLayout from '../layouts/WebLayout';
+import { homeContent } from '../data/siteContent';
+import { repairCategories } from '../resources/designSystem';
 import { BOOKING_CREATE } from '../resources/server_apis';
+import apiClient from '../services/api';
 
 const Home = () => {
   const [showBookingForm, setShowBookingForm] = useState(false);
@@ -62,94 +62,58 @@ const Home = () => {
     }
   };
 
-  const faqs = [
-    {
-      question: 'What is your service area?',
-      answer: 'We provide repair services across the metropolitan area and surrounding regions within 50 miles. Contact us to confirm service availability for your location.',
-    },
-    {
-      question: 'Do you offer emergency repairs?',
-      answer: 'Yes, we offer 24/7 emergency repair services for critical issues. Emergency appointments are subject to availability and may have additional charges.',
-    },
-    {
-      question: 'How long do repairs typically take?',
-      answer: 'Most repairs are completed within 1-4 hours depending on the device type and issue. We provide time estimates during the booking process.',
-    },
-    {
-      question: 'What is your warranty policy?',
-      answer: 'All repairs come with a 90-day warranty on parts and labor. If the same issue occurs within this period, we will fix it at no additional cost.',
-    },
-    {
-      question: 'Do you repair all device brands?',
-      answer: 'Yes, we service all major brands including Apple, Samsung, LG, Dell, HP, GE, Whirlpool, and many more. Contact us if you have questions about your specific device.',
-    },
-    {
-      question: 'What payment methods do you accept?',
-      answer: 'We accept all major credit cards, cash, bank transfers, and digital payment methods. Payment is required after the repair is completed.',
-    },
-  ];
+  const scrollToServices = () => {
+    document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' });
+  };
 
   return (
     <WebLayout>
-      <div id="main-content" className="min-h-screen bg-background">
-        {/* Booking Form Modal */}
-        {showBookingForm && (
-          <div
-            className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="booking-modal-title"
-          >
-            <div className="bg-white dark:bg-slate-900 rounded-2xl max-h-[90vh] w-full max-w-2xl overflow-y-auto shadow-2xl">
-              <div className="flex justify-between items-center p-6 border-b border-slate-200 dark:border-slate-700 sticky top-0 bg-white dark:bg-slate-900 z-10">
-                <h2 id="booking-modal-title" className="text-2xl font-bold text-slate-900 dark:text-white">
-                  Book Your Repair
-                </h2>
-                <button
-                  onClick={() => setShowBookingForm(false)}
-                  aria-label="Close booking form"
-                  className="p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 transition-colors"
-                >
-                  <X size={20} />
-                </button>
-              </div>
-              <div className="p-6">
-                <BookingForm
-                  onSubmit={handleBookingSubmit}
-                  onCancel={() => setShowBookingForm(false)}
-                  submitting={isBookingSubmitting}
-                  submitError={bookingError}
-                />
-              </div>
+      {showBookingForm && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-foreground/60 p-3 sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="booking-modal-title"
+        >
+          <div className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-card text-card-foreground shadow-2xl">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-card p-4 sm:p-6">
+              <h2 id="booking-modal-title" className="text-xl font-bold text-foreground sm:text-2xl">
+                Request a repair
+              </h2>
+              <button
+                type="button"
+                onClick={() => setShowBookingForm(false)}
+                aria-label="Close booking form"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              >
+                <X size={20} aria-hidden="true" />
+              </button>
+            </div>
+            <div className="p-3 sm:p-6">
+              <BookingForm
+                onSubmit={handleBookingSubmit}
+                onCancel={() => setShowBookingForm(false)}
+                submitting={isBookingSubmitting}
+                submitError={bookingError}
+              />
             </div>
           </div>
-        )}
+        </div>
+      )}
 
-        {/* Hero Section */}
-        <HeroSection
-          title="Expert Device Repair Services"
-          subtitle="Get your phones, laptops, appliances, and more fixed by certified technicians. Fast, affordable, and reliable."
-          ctaText1="Book Now"
-          ctaText2="View Services"
-          onCtaClick1={handleBookService}
-          onCtaClick2={() => window.scrollTo({ top: document.getElementById('services')?.offsetTop || 0, behavior: 'smooth' })}
-        />
+      <div>
+        <HeroSection content={{ ...homeContent.hero, primaryHref: '/find-technician' }} onSecondaryAction={scrollToServices} />
 
-        {/* Service Highlights */}
-        <ServiceHighlights highlights={serviceHighlights} />
-
-        {/* Services Section */}
-        <section id="services" className="py-16 px-4 sm:px-6 lg:px-8 bg-slate-50 dark:bg-slate-900/50">
-          <div className="max-w-6xl mx-auto">
-            <div className="text-center mb-12">
-              <h2 className="text-4xl font-bold text-slate-900 dark:text-white mb-4">What We Repair</h2>
-              <p className="text-xl text-slate-600 dark:text-slate-300">
-                Comprehensive repair services for all your electronic devices
-              </p>
+        <section id="services" className="scroll-mt-20 bg-muted/40 px-4 py-16 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-6xl">
+            <div className="mx-auto mb-10 max-w-2xl text-center">
+              <h2 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
+                {homeContent.services.title}
+              </h2>
+              <p className="mt-4 text-lg text-muted-foreground">{homeContent.services.description}</p>
             </div>
-
-            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              {repairCategories.map(category => (
+            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {repairCategories.map((category) => (
                 <ServiceCard
                   key={category.id}
                   icon={category.icon}
@@ -163,56 +127,23 @@ const Home = () => {
           </div>
         </section>
 
-        {/* Why Choose Us */}
-        <section className="py-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-r from-sky-500 to-sky-600 text-white">
-          <div className="max-w-6xl mx-auto">
-            <div className="grid md:grid-cols-2 gap-12 items-center">
-              <div>
-                <h2 className="text-4xl font-bold mb-6">Why Choose Our Repair Service?</h2>
-                <ul className="space-y-4">
-                  {[
-                    { icon: '⚡', title: 'Fast Turnaround',       desc: 'Most repairs completed same-day' },
-                    { icon: '🔧', title: 'Certified Technicians', desc: 'Factory-trained professionals with 5+ years experience' },
-                    { icon: '💰', title: 'Transparent Pricing',   desc: 'No hidden fees, free diagnostics' },
-                    { icon: '🛡️', title: '90-Day Warranty',       desc: 'All repairs covered by comprehensive warranty' },
-                  ].map(({ icon, title, desc }) => (
-                    <li key={title} className="flex items-start gap-4">
-                      <span className="text-2xl" aria-hidden="true">{icon}</span>
-                      <div>
-                        <h3 className="font-semibold text-lg">{title}</h3>
-                        <p className="text-sky-100">{desc}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="hidden md:flex items-center justify-center">
-                <div className="relative h-80 w-80 bg-white/10 rounded-2xl flex items-center justify-center">
-                  <Wrench className="text-white/60" size={96} />
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+        <HowItWorksSection content={homeContent.process} />
+        <FAQSection faqs={homeContent.faqs} />
 
-        {/* Testimonials */}
-        <TestimonialsSection />
-
-        {/* FAQ */}
-        <FAQSection faqs={faqs} />
-
-        {/* Final CTA */}
-        <section className="py-16 px-4 sm:px-6 lg:px-8 bg-slate-900 text-white">
-          <div className="max-w-4xl mx-auto text-center">
-            <h2 className="text-4xl font-bold mb-6">Ready to Get Your Device Fixed?</h2>
-            <p className="text-xl text-slate-300 mb-8">
-              Schedule your repair appointment today and get back to what matters most.
+        <section className="bg-primary px-4 py-16 text-primary-foreground sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-4xl text-center">
+            <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+              Ready to describe your repair?
+            </h2>
+            <p className="mx-auto mt-4 max-w-2xl text-lg text-primary-foreground/85">
+              Start with a repair category and share the details needed for your request.
             </p>
             <button
+              type="button"
               onClick={handleBookService}
-              className="px-8 py-4 bg-sky-500 hover:bg-sky-600 text-white font-semibold rounded-lg shadow-lg transition-all text-lg"
+              className="mt-8 inline-flex min-h-11 items-center justify-center rounded-lg bg-background px-6 py-3 font-semibold text-foreground transition-colors hover:bg-background/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-background"
             >
-              Book Your Repair Now →
+              Request a repair
             </button>
           </div>
         </section>

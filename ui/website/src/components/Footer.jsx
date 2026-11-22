@@ -1,103 +1,106 @@
-import React, { useEffect, useState } from 'react'
-import { Facebook, Instagram, Linkedin, Wrench } from 'lucide-react'
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import axios from 'axios';
+import { Wrench } from 'lucide-react';
+import { brand } from '../data/siteContent';
 import { LIST_WEBPAGES } from '../resources/server_apis';
-import { NavLink } from 'react-router';
+
+const linkGroups = [
+  {
+    title: 'Services',
+    links: [
+      { to: '/find-technician', label: 'Find a technician' },
+      { to: '/technician-register', label: 'Become a technician' },
+      { to: '/contact', label: 'Request a repair' },
+    ],
+  },
+  {
+    title: 'Company',
+    links: [
+      { to: '/about', label: 'About' },
+      { to: '/contact', label: 'Contact' },
+    ],
+  },
+  {
+    title: 'Account',
+    links: [{ to: '/auth', label: 'Sign in' }],
+  },
+];
 
 const Footer = () => {
+  const [webpages, setWebpages] = useState([]);
 
-    const [webpages, setWebpages] = useState([]);
+  useEffect(() => {
+    const fetchWebpages = async () => {
+      try {
+        const response = await axios.get(LIST_WEBPAGES);
+        if (response.data.status === true && Array.isArray(response.data.webpages)) {
+          setWebpages(response.data.webpages);
+        } else {
+          setWebpages([]);
+        }
+      } catch (error) {
+        console.error('Error fetching webpages:', error);
+        setWebpages([]);
+      }
+    };
 
-    useEffect (() => {
-        const fetchWebpages = async () => {
-            try {
-                const response = await axios.get(LIST_WEBPAGES);
-                if (response.data.status === true) {
-                    setWebpages(response.data.webpages);
-                } else {
-                    setWebpages([]);
-                }
-            } catch (error) {
-                setWebpages([])
-                console.error('Error fetching webpages:', error);
-            }
-        };
+    fetchWebpages();
+  }, []);
 
-        fetchWebpages();
-    }, [])
+  return (
+    <footer className="w-full border-t border-border bg-background py-12 md:py-16">
+      <div className="container mx-auto px-4 md:px-6">
+        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
+          <div className="flex flex-col gap-4">
+            <Link to="/" className="flex items-center gap-2" aria-label={`${brand.name} home`}>
+              <span className="rounded-md bg-primary p-1.5 text-primary-foreground">
+                <Wrench className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <span className="text-xl font-bold tracking-tight text-foreground">{brand.name}</span>
+            </Link>
+            <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
+              {brand.description}
+            </p>
+          </div>
 
-    return (
-        <footer className="w-full py-12 md:py-16 lg:py-20 bg-background border-t border-border/40">
-            <div className="container px-4 md:px-6 mx-auto">
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12">
-                    {/* Brand Section */}
-                    <div className="flex flex-col gap-4 lg:col-span-1">
-                        <div className="flex items-center gap-2">
-                            <div className="bg-sky-500 text-white p-1.5 rounded-md">
-                                <Wrench className="w-4 h-4" />
-                            </div>
-                            <span className="text-xl font-bold tracking-tight">RepairHub</span>
-                        </div>
-                        <p className="text-muted-foreground text-sm leading-relaxed max-w-xs">
-                            Connecting you with certified technicians for fast, affordable, and reliable device repairs — phones, laptops, appliances, and more.
-                        </p>
-                        <div className="flex items-center gap-4 mt-2">
-                            <a href="#" aria-label="Facebook" className="text-muted-foreground hover:text-foreground transition-colors">
-                                <Facebook className="w-5 h-5" />
-                            </a>
-                            <a href="#" aria-label="Instagram" className="text-muted-foreground hover:text-foreground transition-colors">
-                                <Instagram className="w-5 h-5" />
-                            </a>
-                            <a href="#" aria-label="LinkedIn" className="text-muted-foreground hover:text-foreground transition-colors">
-                                <Linkedin className="w-5 h-5" />
-                            </a>
-                        </div>
-                    </div>
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-3 lg:justify-items-end">
+            {linkGroups.map((group) => (
+              <div key={group.title} className="flex flex-col gap-4">
+                <h2 className="font-semibold text-foreground">{group.title}</h2>
+                <ul className="flex flex-col gap-3 text-sm text-muted-foreground">
+                  {group.links.map((link) => (
+                    <li key={`${link.to}-${link.label}`}>
+                      <Link to={link.to} className="transition-colors hover:text-foreground">
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
 
-                    {/* Links Sections */}
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-8 lg:col-span-3 lg:justify-items-end">
-                        <div className="flex flex-col gap-4">
-                            <h3 className="font-semibold text-foreground">Services</h3>
-                            <ul className="flex flex-col gap-3 text-sm text-muted-foreground">
-                                <li><NavLink to="/" className="hover:text-foreground transition-colors">Home</NavLink></li>
-                                <li><NavLink to="/find-technician" className="hover:text-foreground transition-colors">Find a Technician</NavLink></li>
-                                <li><NavLink to="/technician-register" className="hover:text-foreground transition-colors">Become a Technician</NavLink></li>
-                                <li><NavLink to="/contact" className="hover:text-foreground transition-colors">Book a Repair</NavLink></li>
-                            </ul>
-                        </div>
+        <div className="mt-12 flex flex-col gap-4 border-t border-border pt-8 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between">
+          <p>© {new Date().getFullYear()} {brand.name}</p>
+          {webpages.length > 0 && (
+            <nav aria-label="Additional pages" className="flex flex-wrap gap-x-6 gap-y-3">
+              {webpages.map((page) => (
+                <Link
+                  key={page.id}
+                  to={`/${page.slug}`}
+                  className="underline underline-offset-4 transition-colors hover:text-foreground"
+                >
+                  {page.title}
+                </Link>
+              ))}
+            </nav>
+          )}
+        </div>
+      </div>
+    </footer>
+  );
+};
 
-                        <div className="flex flex-col gap-4">
-                            <h3 className="font-semibold text-foreground">Company</h3>
-                            <ul className="flex flex-col gap-3 text-sm text-muted-foreground">
-                                <li><NavLink to="/about" className="hover:text-foreground transition-colors">About Us</NavLink></li>
-                                <li><NavLink to="/contact" className="hover:text-foreground transition-colors">Contact</NavLink></li>
-                            </ul>
-                        </div>
-
-                        <div className="flex flex-col gap-4">
-                            <h3 className="font-semibold text-foreground">Support</h3>
-                            <ul className="flex flex-col gap-3 text-sm text-muted-foreground">
-                                <li><NavLink to="/contact" className="hover:text-foreground transition-colors">Get Help</NavLink></li>
-                                <li><NavLink to="/auth" className="hover:text-foreground transition-colors">Sign In</NavLink></li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-
-                {/* Bottom Section */}
-                <div className="mt-12 pt-8 border-t border-border/40 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-muted-foreground">
-                    <p>© {new Date().getFullYear()} RepairHub. All rights reserved.</p>
-                    <div className="flex items-center gap-6">
-                        {
-                            webpages.length > 0 && webpages.map((page) => (
-                                <NavLink key={page.id} to={"/" + page.slug} className="hover:text-foreground transition-colors underline underline-offset-4">{page.title}</NavLink>
-                            ))
-                        }
-                    </div>
-                </div>
-            </div>
-        </footer>
-    )
-}
-
-export default Footer
+export default Footer;

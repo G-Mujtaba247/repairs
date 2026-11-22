@@ -69,28 +69,28 @@ const Auth = () => {
   };
 
   return (
-    <main className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center py-12 px-4">
+    <main className="min-h-screen bg-muted  flex items-center justify-center py-12 px-4">
       <div className="w-full max-w-md">
         {/* Logo */}
         <div className="text-center mb-8">
           <Link to="/" className="inline-flex items-center gap-2 group">
-            <div className="bg-sky-500 text-white p-2 rounded-lg group-hover:bg-sky-600 transition-colors">
+            <div className="bg-primary text-background p-2 rounded-lg group-hover:bg-primary/90 transition-colors">
               <Wrench className="w-5 h-5" />
             </div>
-            <span className="text-xl font-bold text-slate-900 dark:text-white">RepairHub</span>
+            <span className="text-xl font-bold text-foreground ">RepairHub</span>
           </Link>
         </div>
 
         <form
           onSubmit={submit}
-          className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-8 shadow-sm space-y-5"
+          className="bg-card  border border-border  rounded-2xl p-8 shadow-sm space-y-5"
         >
           <div>
-            <p className="text-sky-600 font-semibold text-sm">Customer portal</p>
-            <h1 className="text-3xl font-bold text-slate-900 dark:text-white mt-1">
+            <p className="text-primary font-semibold text-sm">Customer portal</p>
+            <h1 className="text-3xl font-bold text-foreground  mt-1">
               {mode === 'login' ? 'Welcome back' : 'Create your account'}
             </h1>
-            <p className="text-slate-500 dark:text-slate-400 text-sm mt-1">
+            <p className="text-muted-foreground  text-sm mt-1">
               {mode === 'login'
                 ? 'Sign in to manage your repair bookings.'
                 : 'Join RepairHub and book your first repair today.'}
@@ -99,7 +99,7 @@ const Auth = () => {
 
           {/* Error banner */}
           {error && (
-            <p className="bg-red-50 dark:bg-red-950 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-800 rounded-lg p-3 text-sm">
+            <p className="bg-destructive/10  text-destructive  border border-destructive/30  rounded-lg p-3 text-sm">
               {error}
             </p>
           )}
@@ -107,7 +107,7 @@ const Auth = () => {
           {/* Name field (register only) */}
           {mode === 'register' && (
             <div className="space-y-1">
-              <label htmlFor="name" className="text-sm font-medium text-slate-700 dark:text-slate-300">
+              <label htmlFor="name" className="text-sm font-medium text-foreground ">
                 Full name
               </label>
               <input
@@ -118,14 +118,14 @@ const Auth = () => {
                 placeholder="John Doe"
                 value={form.name}
                 onChange={handleChange}
-                className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-4 py-3 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                className="w-full border border-border  rounded-lg px-4 py-3 text-sm bg-card  text-foreground  placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
               />
             </div>
           )}
 
           {/* Email */}
           <div className="space-y-1">
-            <label htmlFor="email" className="text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label htmlFor="email" className="text-sm font-medium text-foreground ">
               Email address
             </label>
             <input
@@ -136,13 +136,13 @@ const Auth = () => {
               placeholder="you@example.com"
               value={form.email}
               onChange={handleChange}
-              className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-4 py-3 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500"
+              className="w-full border border-border  rounded-lg px-4 py-3 text-sm bg-card  text-foreground  placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
             />
           </div>
 
           {/* Password */}
           <div className="space-y-1">
-            <label htmlFor="password" className="text-sm font-medium text-slate-700 dark:text-slate-300">
+            <label htmlFor="password" className="text-sm font-medium text-foreground ">
               Password
             </label>
             <div className="relative">
@@ -155,13 +155,13 @@ const Auth = () => {
                 placeholder="At least 6 characters"
                 value={form.password}
                 onChange={handleChange}
-                className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-4 py-3 pr-10 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                className="w-full border border-border  rounded-lg px-4 py-3 pr-10 text-sm bg-card  text-foreground  placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
               />
               <button
                 type="button"
                 onClick={() => setShowPw(v => !v)}
                 aria-label={showPw ? 'Hide password' : 'Show password'}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-muted-foreground"
               >
                 {showPw ? <EyeOff size={16} /> : <Eye size={16} />}
               </button>
@@ -171,8 +171,8 @@ const Auth = () => {
           {/* Phone (register only) */}
           {mode === 'register' && (
             <div className="space-y-1">
-              <label htmlFor="phone" className="text-sm font-medium text-slate-700 dark:text-slate-300">
-                Phone <span className="text-slate-400">(optional)</span>
+              <label htmlFor="phone" className="text-sm font-medium text-foreground ">
+                Phone <span className="text-muted-foreground">(optional)</span>
               </label>
               <input
                 id="phone"
@@ -181,7 +181,7 @@ const Auth = () => {
                 placeholder="+1 (555) 000-0000"
                 value={form.phone}
                 onChange={handleChange}
-                className="w-full border border-slate-300 dark:border-slate-600 rounded-lg px-4 py-3 text-sm bg-white dark:bg-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                className="w-full border border-border  rounded-lg px-4 py-3 text-sm bg-card  text-foreground  placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
               />
             </div>
           )}
@@ -190,7 +190,7 @@ const Auth = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full flex items-center justify-center gap-2 rounded-lg bg-sky-500 hover:bg-sky-600 disabled:opacity-60 text-white font-semibold py-3 transition-colors"
+            className="w-full flex items-center justify-center gap-2 rounded-lg bg-primary hover:bg-primary/90 disabled:opacity-60 text-background font-semibold py-3 transition-colors"
           >
             {loading && <Loader2 size={16} className="animate-spin" />}
             {loading ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}
@@ -200,7 +200,7 @@ const Auth = () => {
           <button
             type="button"
             onClick={toggleMode}
-            className="w-full text-sky-700 dark:text-sky-400 text-sm hover:underline"
+            className="w-full text-primary  text-sm hover:underline"
           >
             {mode === 'login'
               ? "New customer? Create an account"
@@ -208,9 +208,9 @@ const Auth = () => {
           </button>
 
           {/* Technician link */}
-          <p className="text-center text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-center text-xs text-muted-foreground ">
             Are you a technician?{' '}
-            <Link to="/technician-register" className="text-sky-600 hover:underline">
+            <Link to="/technician-register" className="text-primary hover:underline">
               Register here
             </Link>
           </p>

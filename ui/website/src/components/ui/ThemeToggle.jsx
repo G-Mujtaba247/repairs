@@ -8,7 +8,7 @@ const ThemeToggle = () => {
     <button
       onClick={toggle}
       aria-label="Toggle theme"
-      className="p-2 rounded-full hover:bg-accent/10 border border-transparent"
+      className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-transparent text-foreground transition-colors hover:bg-accent"
     >
       {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
     </button>

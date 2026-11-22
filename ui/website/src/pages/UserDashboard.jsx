@@ -25,10 +25,10 @@ const StatusBadge = ({ status }) => {
 
 // ── Skeleton card ─────────────────────────────────────────────────────────────
 const BookingSkeleton = () => (
-  <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5 animate-pulse">
-    <div className="h-5 bg-slate-200 dark:bg-slate-700 rounded w-1/2 mb-3" />
-    <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-3/4 mb-2" />
-    <div className="h-3 bg-slate-200 dark:bg-slate-700 rounded w-1/3" />
+  <div className="bg-card  border border-border  rounded-xl p-5 animate-pulse">
+    <div className="h-5 bg-muted  rounded w-1/2 mb-3" />
+    <div className="h-4 bg-muted  rounded w-3/4 mb-2" />
+    <div className="h-3 bg-muted  rounded w-1/3" />
   </div>
 );
 
@@ -65,31 +65,31 @@ const UserDashboard = () => {
 
   return (
     <WebLayout>
-      <main className="min-h-screen bg-slate-50 dark:bg-slate-900 py-10 px-4">
+      <main className="min-h-screen bg-muted  py-10 px-4">
         <div className="max-w-4xl mx-auto space-y-8">
 
           {/* Header */}
           <div className="flex flex-wrap justify-between gap-4 items-end">
             <div>
-              <p className="text-sky-600 font-semibold text-sm">Customer dashboard</p>
-              <h1 className="text-3xl font-bold text-slate-900 dark:text-white">
+              <p className="text-primary font-semibold text-sm">Customer dashboard</p>
+              <h1 className="text-3xl font-bold text-foreground ">
                 Welcome, {user?.name ?? 'there'} 👋
               </h1>
-              <p className="text-slate-500 dark:text-slate-400 mt-1">
+              <p className="text-muted-foreground  mt-1">
                 Track and manage your repair appointments.
               </p>
             </div>
             <div className="flex gap-3">
               <Link
                 to="/find-technician"
-                className="inline-flex items-center gap-2 bg-sky-500 hover:bg-sky-600 text-white rounded-lg px-5 py-2.5 font-semibold text-sm transition-colors"
+                className="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-background rounded-lg px-5 py-2.5 font-semibold text-sm transition-colors"
               >
                 <Search size={16} />
                 Find a technician
               </Link>
               <button
                 onClick={() => { logout(); window.location.href = '/auth'; }}
-                className="text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 text-sm font-medium transition-colors"
+                className="text-muted-foreground hover:text-foreground dark:hover:text-muted-foreground text-sm font-medium transition-colors"
               >
                 Sign out
               </button>
@@ -98,7 +98,7 @@ const UserDashboard = () => {
 
           {/* Error */}
           {error && (
-            <p className="bg-red-50 dark:bg-red-950 text-red-700 dark:text-red-400 border border-red-200 dark:border-red-800 p-4 rounded-xl text-sm">
+            <p className="bg-destructive/10  text-destructive  border border-destructive/30  p-4 rounded-xl text-sm">
               {error}
             </p>
           )}
@@ -114,11 +114,11 @@ const UserDashboard = () => {
               ].map(({ label, value, icon: Icon }) => (
                 <div
                   key={label}
-                  className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-4 text-center"
+                  className="bg-card  border border-border  rounded-xl p-4 text-center"
                 >
-                  <Icon size={20} className="text-sky-500 mx-auto mb-1" />
-                  <p className="text-2xl font-bold text-slate-900 dark:text-white">{value}</p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">{label}</p>
+                  <Icon size={20} className="text-primary mx-auto mb-1" />
+                  <p className="text-2xl font-bold text-foreground ">{value}</p>
+                  <p className="text-xs text-muted-foreground ">{label}</p>
                 </div>
               ))}
             </div>
@@ -126,7 +126,7 @@ const UserDashboard = () => {
 
           {/* Booking list */}
           <div className="space-y-4">
-            <h2 className="text-lg font-semibold text-slate-700 dark:text-slate-300">
+            <h2 className="text-lg font-semibold text-foreground ">
               Your Appointments
             </h2>
 
@@ -141,17 +141,17 @@ const UserDashboard = () => {
             {!loading && bookings.map(booking => (
               <article
                 key={booking._id}
-                className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-5 grid md:grid-cols-[1fr_auto] gap-4 hover:shadow-md transition-shadow"
+                className="bg-card  border border-border  rounded-xl p-5 grid md:grid-cols-[1fr_auto] gap-4 hover:shadow-md transition-shadow"
               >
                 <div>
-                  <h3 className="font-bold text-lg text-slate-900 dark:text-white">
+                  <h3 className="font-bold text-lg text-foreground ">
                     {booking.serviceRequested}
                   </h3>
-                  <p className="text-slate-600 dark:text-slate-300 text-sm mt-0.5">
+                  <p className="text-muted-foreground  text-sm mt-0.5">
                     {booking.deviceCategory}
                     {booking.technicianId?.userId?.name && ` · with ${booking.technicianId.userId.name}`}
                   </p>
-                  <p className="text-xs text-slate-400 mt-2 flex items-center gap-1.5">
+                  <p className="text-xs text-muted-foreground mt-2 flex items-center gap-1.5">
                     <Calendar size={12} />
                     {booking.scheduledDate} at {booking.scheduledTime}
                     {booking.technicianId?.userId?.phone && (
@@ -163,7 +163,7 @@ const UserDashboard = () => {
                   <StatusBadge status={booking.status} />
                   <Link
                     to={`/technician-profile/${booking.technicianId?._id}`}
-                    className="text-xs text-sky-600 hover:underline flex items-center gap-0.5"
+                    className="text-xs text-primary hover:underline flex items-center gap-0.5"
                   >
                     View technician <ChevronRight size={12} />
                   </Link>
@@ -173,17 +173,17 @@ const UserDashboard = () => {
 
             {/* Empty state */}
             {!loading && bookings.length === 0 && !error && (
-              <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-12 text-center">
-                <Wrench className="text-slate-300 mx-auto mb-4" size={40} />
-                <h3 className="font-semibold text-slate-700 dark:text-slate-300 mb-2">
+              <div className="bg-card  border border-border  rounded-xl p-12 text-center">
+                <Wrench className="text-muted-foreground mx-auto mb-4" size={40} />
+                <h3 className="font-semibold text-foreground  mb-2">
                   No appointments yet
                 </h3>
-                <p className="text-slate-500 dark:text-slate-400 mb-6 text-sm">
+                <p className="text-muted-foreground  mb-6 text-sm">
                   Find a certified technician and book your first repair.
                 </p>
                 <Link
                   to="/find-technician"
-                  className="inline-flex items-center gap-2 bg-sky-500 hover:bg-sky-600 text-white rounded-lg px-5 py-2.5 font-semibold text-sm transition-colors"
+                  className="inline-flex items-center gap-2 bg-primary hover:bg-primary/90 text-background rounded-lg px-5 py-2.5 font-semibold text-sm transition-colors"
                 >
                   <Search size={16} />
                   Find a technician
