@@ -40,10 +40,6 @@
   --color-chart-4: hsl(var(--chart-4));
   --color-chart-5: hsl(var(--chart-5));
   --color-warning: hsl(var(--warning));
-
-  --color-sky-500: #0369a1;
-  --color-sky-600: #075985;
-  --color-sky-700: #0c4a6e;
 }
 
 @layer utilities {
@@ -64,7 +60,7 @@
     --secondary:    210 40% 96.1%;
     --secondary-foreground: 222.2 47.4% 11.2%;
     --muted:        210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted-foreground: 215.4 16.3% 43%;
     --accent:       210 40% 96.1%;
     --accent-foreground: 222.2 47.4% 11.2%;
     --destructive:  0 72% 40%;
@@ -160,5 +156,25 @@
   body {
     @apply bg-background text-foreground;
     font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  }
+
+  html {
+    color-scheme: light;
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]),
+  textarea,
+  select {
+    color: hsl(var(--foreground));
+    background-color: hsl(var(--background));
+  }
+
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: hsl(var(--primary));
   }
 }

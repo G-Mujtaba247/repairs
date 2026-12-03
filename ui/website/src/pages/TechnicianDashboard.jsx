@@ -1,7 +1,7 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { createElement, useCallback, useEffect, useState } from 'react';
 import { Calendar, Clock, Loader2, User, Wrench, CheckCircle2, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import WebLayout from '../layouts/WebLayout';
 import { bookingStatuses } from '../resources/designSystem';
 
@@ -9,13 +9,17 @@ import { bookingStatuses } from '../resources/designSystem';
 const StatusBadge = ({ status }) => {
   const info = bookingStatuses.find(s => s.value === status) ?? {
     label: status,
-    color: '#6b7280',
-    bgColor: '#f3f4f6',
+  };
+  const statusStyles = {
+    pending: 'bg-muted text-muted-foreground',
+    confirmed: 'bg-primary/10 text-primary',
+    in_progress: 'bg-warning/10 text-warning',
+    completed: 'bg-primary/10 text-primary',
+    cancelled: 'bg-destructive/10 text-destructive',
   };
   return (
     <span
-      className="rounded-full px-3 py-1 text-xs font-semibold capitalize"
-      style={{ color: info.color, backgroundColor: info.bgColor }}
+      className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${statusStyles[status] || statusStyles.pending}`}
     >
       {info.label}
     </span>
@@ -132,7 +136,7 @@ const TechnicianDashboard = () => {
                   key={label}
                   className="bg-card  border border-border  rounded-xl p-4 text-center"
                 >
-                  <Icon size={20} className="text-primary mx-auto mb-1" />
+                  {createElement(Icon, { size: 20, className: 'text-primary mx-auto mb-1' })}
                   <p className="text-2xl font-bold text-foreground ">{value}</p>
                   <p className="text-xs text-muted-foreground ">{label}</p>
                 </div>

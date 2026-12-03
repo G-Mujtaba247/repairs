@@ -1,5 +1,4 @@
 import axios from 'axios';
-import { toast } from 'sonner';
 
 const PREFIX = "/api/v1";
 const BASE_URL = import.meta.env.VITE_SERVER_BASE_PATH || 'http://localhost:5000';

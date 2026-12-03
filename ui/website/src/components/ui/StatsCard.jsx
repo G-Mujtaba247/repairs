@@ -1,7 +1,7 @@
 import React from 'react'
 import { Card, CardHeader, CardTitle, CardContent } from './card'
 
-const Sparkline = ({ values = [], color = 'stroke-current' }) => {
+const Sparkline = ({ values = [] }) => {
   const max = Math.max(...values, 1)
   const points = values.map((v, i) => `${(i / (values.length - 1)) * 100},${100 - (v / max) * 100}`).join(' ')
   return (

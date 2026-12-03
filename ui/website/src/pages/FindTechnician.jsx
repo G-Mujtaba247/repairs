@@ -25,7 +25,7 @@ const StarRating = ({ rating, size = 14 }) => (
       <Star
         key={i}
         size={size}
-        className={i <= Math.floor(rating) ? 'text-amber-400 fill-amber-400' : 'text-muted-foreground '}
+        className={i <= Math.floor(rating) ? 'text-warning fill-warning' : 'text-muted-foreground'}
         aria-hidden="true"
       />
     ))}

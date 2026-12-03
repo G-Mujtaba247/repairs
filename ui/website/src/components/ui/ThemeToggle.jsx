@@ -1,6 +1,6 @@
 import React from 'react';
 import { Sun, Moon } from 'lucide-react';
-import { useTheme } from '../../context/ThemeProvider';
+import { useTheme } from '../../context/useTheme';
 
 const ThemeToggle = () => {
   const { theme, toggle } = useTheme();

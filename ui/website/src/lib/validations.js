@@ -16,7 +16,7 @@ export const validatePhone = (phone) => {
 
 export const validatePhoneFormat = (phone) => {
     // More lenient - allows various formats
-    return /^[\d\s\-\+\(\)]{10,}$/.test(phone) && phone.replace(/\D/g, '').length >= 10;
+    return /^[\d\s\-+()]{10,}$/.test(phone) && phone.replace(/\D/g, '').length >= 10;
 };
 
 export const validateURL = (url) => {

@@ -1,4 +1,5 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
+import { AuthContext } from './useAuth';
 
 /**
  * Auth context – single source of truth for the logged-in user.
@@ -7,8 +8,6 @@ import React, { createContext, useCallback, useContext, useEffect, useState } fr
  *   key "token"  → JWT string
  *   key "user"   → JSON-stringified user object { _id, name, email, role, … }
  */
-
-const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser]   = useState(null);
@@ -56,12 +55,6 @@ export const AuthProvider = ({ children }) => {
       {children}
     </AuthContext.Provider>
   );
-};
-
-export const useAuth = () => {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth must be used inside AuthProvider');
-  return ctx;
 };
 
 export default AuthProvider;

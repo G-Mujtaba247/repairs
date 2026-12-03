@@ -5,7 +5,7 @@ import {
   Wrench, Loader2, AlertCircle, Calendar, ChevronDown, ChevronUp
 } from 'lucide-react';
 import { toast } from 'sonner';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import WebLayout from '../layouts/WebLayout';
 
 // ── Star Rating ───────────────────────────────────────────────────────────────
@@ -16,8 +16,8 @@ const StarRating = ({ rating, size = 16 }) => (
         key={i}
         size={size}
         className={i <= Math.floor(rating)
-          ? 'text-amber-400 fill-amber-400'
-          : 'text-muted-foreground '}
+          ? 'text-warning fill-warning'
+          : 'text-muted-foreground'}
         aria-hidden="true"
       />
     ))}

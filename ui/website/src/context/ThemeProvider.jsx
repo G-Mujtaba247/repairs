@@ -1,6 +1,5 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
-
-const ThemeContext = createContext();
+import React, { useEffect, useState } from 'react';
+import { ThemeContext } from './useTheme';
 
 export const ThemeProvider = ({ children }) => {
   const [theme, setTheme] = useState(() => {
@@ -9,7 +8,8 @@ export const ThemeProvider = ({ children }) => {
       if (stored) return stored;
       const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
       return prefersDark ? 'dark' : 'light';
-    } catch (e) {
+    } catch (error) {
+      console.error('Unable to read the saved theme preference:', error);
       return 'light';
     }
   });
@@ -18,7 +18,11 @@ export const ThemeProvider = ({ children }) => {
     const root = document.documentElement;
     if (theme === 'dark') root.classList.add('dark');
     else root.classList.remove('dark');
-    try { localStorage.setItem('repairs_theme', theme); } catch (e) {}
+    try {
+      localStorage.setItem('repairs_theme', theme);
+    } catch (error) {
+      console.error('Unable to save the theme preference:', error);
+    }
   }, [theme]);
 
   const toggle = () => setTheme(t => (t === 'dark' ? 'light' : 'dark'));
@@ -29,7 +33,5 @@ export const ThemeProvider = ({ children }) => {
     </ThemeContext.Provider>
   );
 };
-
-export const useTheme = () => useContext(ThemeContext);
 
 export default ThemeProvider;

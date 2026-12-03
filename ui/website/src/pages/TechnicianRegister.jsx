@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { colors, spacing, typography } from '../resources/designSystem';
+import { repairCategories, spacing, typography } from '../resources/designSystem';
 
 const TechnicianRegister = () => {
   const [step, setStep] = useState(1);
@@ -37,14 +37,7 @@ const TechnicianRegister = () => {
     to: '17:00'
   });
 
-  const deviceCategoryOptions = [
-    'Mobile Phones',
-    'Laptops & PCs',
-    'Tablets',
-    'Home Appliances',
-    'Electronics',
-    'Mechanical'
-  ];
+  const deviceCategoryOptions = repairCategories.map(({ name }) => name);
 
   const daysOfWeek = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
@@ -225,31 +218,41 @@ const TechnicianRegister = () => {
   const progressPercent = (step / steps.length) * 100;
 
   return (
-    <div className="min-h-screen py-12" style={{ backgroundColor: colors.background }}>
+    <div className="min-h-screen py-12" style={{ backgroundColor: 'hsl(var(--background))' }}>
       <div className="max-w-3xl mx-auto px-4">
         {/* Header */}
         <div className="mb-8">
-          <h1 style={{ fontSize: typography.fontSize['3xl'], fontWeight: typography.fontWeight.bold, color: colors.text.primary }}>
+          <h1 style={{ fontSize: typography.fontSize['3xl'], fontWeight: typography.fontWeight.bold, color: 'hsl(var(--foreground))' }}>
             Technician Registration
           </h1>
-          <p style={{ fontSize: typography.fontSize.base, color: colors.text.secondary, marginTop: spacing.md }}>
+          <p style={{ fontSize: typography.fontSize.base, color: 'hsl(var(--muted-foreground))', marginTop: spacing.md }}>
             Join our marketplace as a service provider
           </p>
         </div>
 
         {/* Progress Bar */}
         <div style={{ marginBottom: spacing.xl }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: spacing.md }}>
+          <div
+            style={{
+              display: 'grid',
+              gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
+              gap: spacing.xs,
+              marginBottom: spacing.md
+            }}
+          >
             {steps.map((s) => (
               <div
                 key={s.number}
                 style={{
-                  padding: `${spacing.sm} ${spacing.md}`,
+                  minWidth: 0,
+                  padding: `${spacing.xs} ${spacing.xs}`,
                   borderRadius: '0.5rem',
-                  backgroundColor: step >= s.number ? colors.primary[500] : colors.neutral[200],
-                  color: step >= s.number ? 'white' : colors.text.secondary,
-                  fontSize: typography.fontSize.sm,
+                  backgroundColor: step >= s.number ? 'hsl(var(--primary))' : 'hsl(var(--muted))',
+                  color: step >= s.number ? 'hsl(var(--primary-foreground))' : 'hsl(var(--muted-foreground))',
+                  fontSize: typography.fontSize.xs,
                   fontWeight: typography.fontWeight.semibold,
+                  textAlign: 'center',
+                  overflowWrap: 'anywhere',
                   transition: '200ms'
                 }}
               >
@@ -257,11 +260,11 @@ const TechnicianRegister = () => {
               </div>
             ))}
           </div>
-          <div style={{ width: '100%', height: '4px', backgroundColor: colors.neutral[200], borderRadius: '9999px', overflow: 'hidden' }}>
+          <div style={{ width: '100%', height: '4px', backgroundColor: 'hsl(var(--muted))', borderRadius: '9999px', overflow: 'hidden' }}>
             <div
               style={{
                 height: '100%',
-                backgroundColor: colors.primary[500],
+                backgroundColor: 'hsl(var(--primary))',
                 width: `${progressPercent}%`,
                 transition: '300ms'
               }}
@@ -275,10 +278,10 @@ const TechnicianRegister = () => {
             style={{
               padding: spacing.md,
               marginBottom: spacing.lg,
-              backgroundColor: '#fee2e2',
-              border: `1px solid ${colors.error}`,
+              backgroundColor: 'hsl(var(--destructive) / 0.1)',
+              border: '1px solid hsl(var(--destructive))',
               borderRadius: '0.5rem',
-              color: colors.error,
+              color: 'hsl(var(--destructive))',
               fontSize: typography.fontSize.sm
             }}
           >
@@ -292,10 +295,10 @@ const TechnicianRegister = () => {
             style={{
               padding: spacing.md,
               marginBottom: spacing.lg,
-              backgroundColor: '#d1fae5',
-              border: `1px solid ${colors.success}`,
+              backgroundColor: 'hsl(var(--primary) / 0.1)',
+              border: '1px solid hsl(var(--primary))',
               borderRadius: '0.5rem',
-              color: colors.success,
+              color: 'hsl(var(--primary))',
               fontSize: typography.fontSize.sm
             }}
           >
@@ -304,7 +307,10 @@ const TechnicianRegister = () => {
         )}
 
         {/* Form Content */}
-        <div style={{ backgroundColor: colors.card, borderRadius: '0.75rem', padding: spacing.xl }}>
+        <div
+          className="p-4 sm:p-8"
+          style={{ backgroundColor: 'hsl(var(--card))', borderRadius: '0.75rem' }}
+        >
           {step === 1 && (
             <div>
               <h2 style={{ fontSize: typography.fontSize.xl, fontWeight: typography.fontWeight.semibold, marginBottom: spacing.lg }}>
@@ -322,7 +328,7 @@ const TechnicianRegister = () => {
                   style={{
                     width: '100%',
                     padding: spacing.md,
-                    border: `1px solid ${colors.border}`,
+                    border: '1px solid hsl(var(--border))',
                     borderRadius: '0.5rem',
                     fontSize: typography.fontSize.base
                   }}
@@ -342,7 +348,7 @@ const TechnicianRegister = () => {
                   style={{
                     width: '100%',
                     padding: spacing.md,
-                    border: `1px solid ${colors.border}`,
+                    border: '1px solid hsl(var(--border))',
                     borderRadius: '0.5rem',
                     fontSize: typography.fontSize.base
                   }}
@@ -362,7 +368,7 @@ const TechnicianRegister = () => {
                   style={{
                     width: '100%',
                     padding: spacing.md,
-                    border: `1px solid ${colors.border}`,
+                    border: '1px solid hsl(var(--border))',
                     borderRadius: '0.5rem',
                     fontSize: typography.fontSize.base
                   }}
@@ -382,7 +388,7 @@ const TechnicianRegister = () => {
                   style={{
                     width: '100%',
                     padding: spacing.md,
-                    border: `1px solid ${colors.border}`,
+                    border: '1px solid hsl(var(--border))',
                     borderRadius: '0.5rem',
                     fontSize: typography.fontSize.base
                   }}
@@ -409,7 +415,7 @@ const TechnicianRegister = () => {
                   style={{
                     width: '100%',
                     padding: spacing.md,
-                    border: `1px solid ${colors.border}`,
+                    border: '1px solid hsl(var(--border))',
                     borderRadius: '0.5rem',
                     fontSize: typography.fontSize.base,
                     minHeight: '100px',
@@ -432,7 +438,7 @@ const TechnicianRegister = () => {
                   style={{
                     width: '100%',
                     padding: spacing.md,
-                    border: `1px solid ${colors.border}`,
+                    border: '1px solid hsl(var(--border))',
                     borderRadius: '0.5rem',
                     fontSize: typography.fontSize.base
                   }}
@@ -452,9 +458,9 @@ const TechnicianRegister = () => {
                         display: 'flex',
                         alignItems: 'center',
                         padding: spacing.md,
-                        border: `2px solid ${formData.deviceCategories.includes(cat) ? colors.primary[500] : colors.border}`,
+                        border: `2px solid ${formData.deviceCategories.includes(cat) ? 'hsl(var(--primary))' : 'hsl(var(--border))'}`,
                         borderRadius: '0.5rem',
-                        backgroundColor: formData.deviceCategories.includes(cat) ? colors.primary[50] : 'transparent',
+                        backgroundColor: formData.deviceCategories.includes(cat) ? 'hsl(var(--primary) / 0.1)' : 'transparent',
                         cursor: 'pointer',
                         transition: '200ms'
                       }}
@@ -479,7 +485,7 @@ const TechnicianRegister = () => {
                 Services Offered
               </h2>
 
-              <div style={{ marginBottom: spacing.lg, padding: spacing.lg, backgroundColor: colors.neutral[50], borderRadius: '0.5rem' }}>
+              <div style={{ marginBottom: spacing.lg, padding: spacing.lg, backgroundColor: 'hsl(var(--muted) / 0.4)', borderRadius: '0.5rem' }}>
                 <h3 style={{ fontWeight: typography.fontWeight.semibold, marginBottom: spacing.md }}>Add a Service</h3>
 
                 <div style={{ marginBottom: spacing.md }}>
@@ -493,7 +499,7 @@ const TechnicianRegister = () => {
                     style={{
                       width: '100%',
                       padding: spacing.md,
-                      border: `1px solid ${colors.border}`,
+                      border: '1px solid hsl(var(--border))',
                       borderRadius: '0.5rem'
                     }}
                     placeholder="e.g., Screen Replacement"
@@ -510,7 +516,7 @@ const TechnicianRegister = () => {
                     style={{
                       width: '100%',
                       padding: spacing.md,
-                      border: `1px solid ${colors.border}`,
+                      border: '1px solid hsl(var(--border))',
                       borderRadius: '0.5rem'
                     }}
                   >
@@ -531,7 +537,7 @@ const TechnicianRegister = () => {
                     style={{
                       width: '100%',
                       padding: spacing.md,
-                      border: `1px solid ${colors.border}`,
+                      border: '1px solid hsl(var(--border))',
                       borderRadius: '0.5rem',
                       minHeight: '60px',
                       fontFamily: typography.fontFamily.sans
@@ -554,7 +560,7 @@ const TechnicianRegister = () => {
                       style={{
                         width: '100%',
                         padding: spacing.md,
-                        border: `1px solid ${colors.border}`,
+                        border: '1px solid hsl(var(--border))',
                         borderRadius: '0.5rem'
                       }}
                       placeholder="49.99"
@@ -571,7 +577,7 @@ const TechnicianRegister = () => {
                       style={{
                         width: '100%',
                         padding: spacing.md,
-                        border: `1px solid ${colors.border}`,
+                        border: '1px solid hsl(var(--border))',
                         borderRadius: '0.5rem'
                       }}
                       placeholder="1-2 hours"
@@ -584,16 +590,16 @@ const TechnicianRegister = () => {
                   style={{
                     width: '100%',
                     padding: spacing.md,
-                    backgroundColor: colors.primary[500],
-                    color: 'white',
+                    backgroundColor: 'hsl(var(--primary))',
+                    color: 'hsl(var(--primary-foreground))',
                     border: 'none',
                     borderRadius: '0.5rem',
                     fontWeight: typography.fontWeight.semibold,
                     cursor: 'pointer',
                     transition: '200ms'
                   }}
-                  onMouseOver={(e) => e.target.style.backgroundColor = colors.primary[600]}
-                  onMouseOut={(e) => e.target.style.backgroundColor = colors.primary[500]}
+                  onMouseOver={(e) => e.target.style.backgroundColor = 'hsl(var(--primary))'}
+                  onMouseOut={(e) => e.target.style.backgroundColor = 'hsl(var(--primary))'}
                 >
                   Add Service
                 </button>
@@ -607,7 +613,7 @@ const TechnicianRegister = () => {
                       key={idx}
                       style={{
                         padding: spacing.md,
-                        border: `1px solid ${colors.border}`,
+                        border: '1px solid hsl(var(--border))',
                         borderRadius: '0.5rem',
                         marginBottom: spacing.md,
                         display: 'flex',
@@ -617,7 +623,7 @@ const TechnicianRegister = () => {
                     >
                       <div>
                         <div style={{ fontWeight: typography.fontWeight.semibold }}>{svc.name}</div>
-                        <div style={{ color: colors.text.secondary, fontSize: typography.fontSize.sm }}>
+                        <div style={{ color: 'hsl(var(--muted-foreground))', fontSize: typography.fontSize.sm }}>
                           {svc.category} • ${svc.price} • {svc.estimatedDuration}
                         </div>
                       </div>
@@ -625,8 +631,8 @@ const TechnicianRegister = () => {
                         onClick={() => handleRemoveService(idx)}
                         style={{
                           padding: `${spacing.sm} ${spacing.md}`,
-                          backgroundColor: colors.error,
-                          color: 'white',
+                          backgroundColor: 'hsl(var(--destructive))',
+                          color: 'hsl(var(--primary-foreground))',
                           border: 'none',
                           borderRadius: '0.5rem',
                           cursor: 'pointer',
@@ -648,7 +654,7 @@ const TechnicianRegister = () => {
                 Set Availability
               </h2>
 
-              <div style={{ marginBottom: spacing.lg, padding: spacing.lg, backgroundColor: colors.neutral[50], borderRadius: '0.5rem' }}>
+              <div style={{ marginBottom: spacing.lg, padding: spacing.lg, backgroundColor: 'hsl(var(--muted) / 0.4)', borderRadius: '0.5rem' }}>
                 <h3 style={{ fontWeight: typography.fontWeight.semibold, marginBottom: spacing.md }}>Add Time Slot</h3>
 
                 <div style={{ marginBottom: spacing.md }}>
@@ -661,7 +667,7 @@ const TechnicianRegister = () => {
                     style={{
                       width: '100%',
                       padding: spacing.md,
-                      border: `1px solid ${colors.border}`,
+                      border: '1px solid hsl(var(--border))',
                       borderRadius: '0.5rem'
                     }}
                   >
@@ -683,7 +689,7 @@ const TechnicianRegister = () => {
                       style={{
                         width: '100%',
                         padding: spacing.md,
-                        border: `1px solid ${colors.border}`,
+                        border: '1px solid hsl(var(--border))',
                         borderRadius: '0.5rem'
                       }}
                     />
@@ -699,7 +705,7 @@ const TechnicianRegister = () => {
                       style={{
                         width: '100%',
                         padding: spacing.md,
-                        border: `1px solid ${colors.border}`,
+                        border: '1px solid hsl(var(--border))',
                         borderRadius: '0.5rem'
                       }}
                     />
@@ -711,16 +717,16 @@ const TechnicianRegister = () => {
                   style={{
                     width: '100%',
                     padding: spacing.md,
-                    backgroundColor: colors.primary[500],
-                    color: 'white',
+                    backgroundColor: 'hsl(var(--primary))',
+                    color: 'hsl(var(--primary-foreground))',
                     border: 'none',
                     borderRadius: '0.5rem',
                     fontWeight: typography.fontWeight.semibold,
                     cursor: 'pointer',
                     transition: '200ms'
                   }}
-                  onMouseOver={(e) => e.target.style.backgroundColor = colors.primary[600]}
-                  onMouseOut={(e) => e.target.style.backgroundColor = colors.primary[500]}
+                  onMouseOver={(e) => e.target.style.backgroundColor = 'hsl(var(--primary))'}
+                  onMouseOut={(e) => e.target.style.backgroundColor = 'hsl(var(--primary))'}
                 >
                   Add Time Slot
                 </button>
@@ -734,7 +740,7 @@ const TechnicianRegister = () => {
                       key={idx}
                       style={{
                         padding: spacing.md,
-                        border: `1px solid ${colors.border}`,
+                        border: '1px solid hsl(var(--border))',
                         borderRadius: '0.5rem',
                         marginBottom: spacing.md,
                         display: 'flex',
@@ -744,7 +750,7 @@ const TechnicianRegister = () => {
                     >
                       <div>
                         <div style={{ fontWeight: typography.fontWeight.semibold }}>{slot.day}</div>
-                        <div style={{ color: colors.text.secondary, fontSize: typography.fontSize.sm }}>
+                        <div style={{ color: 'hsl(var(--muted-foreground))', fontSize: typography.fontSize.sm }}>
                           {slot.from} - {slot.to}
                         </div>
                       </div>
@@ -752,8 +758,8 @@ const TechnicianRegister = () => {
                         onClick={() => handleRemoveAvailability(idx)}
                         style={{
                           padding: `${spacing.sm} ${spacing.md}`,
-                          backgroundColor: colors.error,
-                          color: 'white',
+                          backgroundColor: 'hsl(var(--destructive))',
+                          color: 'hsl(var(--primary-foreground))',
                           border: 'none',
                           borderRadius: '0.5rem',
                           cursor: 'pointer',
@@ -776,47 +782,47 @@ const TechnicianRegister = () => {
               </h2>
 
               <div style={{ marginBottom: spacing.lg }}>
-                <h3 style={{ fontWeight: typography.fontWeight.semibold, marginBottom: spacing.md, color: colors.primary[500] }}>
+                <h3 style={{ fontWeight: typography.fontWeight.semibold, marginBottom: spacing.md, color: 'hsl(var(--primary))' }}>
                   Account
                 </h3>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: spacing.lg }}>
                   <div>
-                    <div style={{ fontSize: typography.fontSize.sm, color: colors.text.secondary }}>Name</div>
+                    <div style={{ fontSize: typography.fontSize.sm, color: 'hsl(var(--muted-foreground))' }}>Name</div>
                     <div style={{ fontWeight: typography.fontWeight.semibold }}>{formData.name}</div>
                   </div>
                   <div>
-                    <div style={{ fontSize: typography.fontSize.sm, color: colors.text.secondary }}>Email</div>
+                    <div style={{ fontSize: typography.fontSize.sm, color: 'hsl(var(--muted-foreground))' }}>Email</div>
                     <div style={{ fontWeight: typography.fontWeight.semibold }}>{formData.email}</div>
                   </div>
                   <div>
-                    <div style={{ fontSize: typography.fontSize.sm, color: colors.text.secondary }}>Phone</div>
+                    <div style={{ fontSize: typography.fontSize.sm, color: 'hsl(var(--muted-foreground))' }}>Phone</div>
                     <div style={{ fontWeight: typography.fontWeight.semibold }}>{formData.phone}</div>
                   </div>
                 </div>
               </div>
 
               <div style={{ marginBottom: spacing.lg }}>
-                <h3 style={{ fontWeight: typography.fontWeight.semibold, marginBottom: spacing.md, color: colors.primary[500] }}>
+                <h3 style={{ fontWeight: typography.fontWeight.semibold, marginBottom: spacing.md, color: 'hsl(var(--primary))' }}>
                   Profile
                 </h3>
                 <div style={{ marginBottom: spacing.md }}>
-                  <div style={{ fontSize: typography.fontSize.sm, color: colors.text.secondary }}>Bio</div>
+                  <div style={{ fontSize: typography.fontSize.sm, color: 'hsl(var(--muted-foreground))' }}>Bio</div>
                   <div style={{ fontWeight: typography.fontWeight.semibold }}>{formData.bio}</div>
                 </div>
                 <div style={{ marginBottom: spacing.md }}>
-                  <div style={{ fontSize: typography.fontSize.sm, color: colors.text.secondary }}>Experience</div>
+                  <div style={{ fontSize: typography.fontSize.sm, color: 'hsl(var(--muted-foreground))' }}>Experience</div>
                   <div style={{ fontWeight: typography.fontWeight.semibold }}>{formData.yearsExperience} years</div>
                 </div>
                 <div>
-                  <div style={{ fontSize: typography.fontSize.sm, color: colors.text.secondary }}>Categories</div>
+                  <div style={{ fontSize: typography.fontSize.sm, color: 'hsl(var(--muted-foreground))' }}>Categories</div>
                   <div style={{ display: 'flex', flexWrap: 'wrap', gap: spacing.sm, marginTop: spacing.sm }}>
                     {formData.deviceCategories.map((cat) => (
                       <span
                         key={cat}
                         style={{
                           padding: `${spacing.sm} ${spacing.md}`,
-                          backgroundColor: colors.primary[50],
-                          color: colors.primary[700],
+                          backgroundColor: 'hsl(var(--primary) / 0.1)',
+                          color: 'hsl(var(--primary))',
                           borderRadius: '9999px',
                           fontSize: typography.fontSize.sm,
                           fontWeight: typography.fontWeight.medium
@@ -830,13 +836,13 @@ const TechnicianRegister = () => {
               </div>
 
               <div style={{ marginBottom: spacing.lg }}>
-                <h3 style={{ fontWeight: typography.fontWeight.semibold, marginBottom: spacing.md, color: colors.primary[500] }}>
+                <h3 style={{ fontWeight: typography.fontWeight.semibold, marginBottom: spacing.md, color: 'hsl(var(--primary))' }}>
                   Services ({formData.servicesOffered.length})
                 </h3>
                 {formData.servicesOffered.map((svc, idx) => (
-                  <div key={idx} style={{ marginBottom: spacing.md, padding: spacing.md, backgroundColor: colors.neutral[50], borderRadius: '0.5rem' }}>
+                  <div key={idx} style={{ marginBottom: spacing.md, padding: spacing.md, backgroundColor: 'hsl(var(--muted) / 0.4)', borderRadius: '0.5rem' }}>
                     <div style={{ fontWeight: typography.fontWeight.semibold }}>{svc.name}</div>
-                    <div style={{ fontSize: typography.fontSize.sm, color: colors.text.secondary }}>
+                    <div style={{ fontSize: typography.fontSize.sm, color: 'hsl(var(--muted-foreground))' }}>
                       {svc.category} • ${svc.price} • {svc.estimatedDuration}
                     </div>
                     {svc.description && <div style={{ marginTop: spacing.sm, fontSize: typography.fontSize.sm }}>{svc.description}</div>}
@@ -845,7 +851,7 @@ const TechnicianRegister = () => {
               </div>
 
               <div>
-                <h3 style={{ fontWeight: typography.fontWeight.semibold, marginBottom: spacing.md, color: colors.primary[500] }}>
+                <h3 style={{ fontWeight: typography.fontWeight.semibold, marginBottom: spacing.md, color: 'hsl(var(--primary))' }}>
                   Availability ({formData.availability.length})
                 </h3>
                 {formData.availability.map((slot, idx) => (
@@ -865,8 +871,8 @@ const TechnicianRegister = () => {
             disabled={step === 1}
             style={{
               padding: `${spacing.md} ${spacing.lg}`,
-              backgroundColor: colors.neutral[200],
-              color: step === 1 ? colors.text.light : colors.text.primary,
+              backgroundColor: 'hsl(var(--muted))',
+              color: step === 1 ? 'hsl(var(--muted-foreground))' : 'hsl(var(--foreground))',
               border: 'none',
               borderRadius: '0.5rem',
               fontWeight: typography.fontWeight.semibold,
@@ -883,16 +889,16 @@ const TechnicianRegister = () => {
               onClick={handleNextStep}
               style={{
                 padding: `${spacing.md} ${spacing.lg}`,
-                backgroundColor: colors.primary[500],
-                color: 'white',
+                backgroundColor: 'hsl(var(--primary))',
+                color: 'hsl(var(--primary-foreground))',
                 border: 'none',
                 borderRadius: '0.5rem',
                 fontWeight: typography.fontWeight.semibold,
                 cursor: 'pointer',
                 transition: '200ms'
               }}
-              onMouseOver={(e) => e.target.style.backgroundColor = colors.primary[600]}
-              onMouseOut={(e) => e.target.style.backgroundColor = colors.primary[500]}
+              onMouseOver={(e) => e.target.style.backgroundColor = 'hsl(var(--primary))'}
+              onMouseOut={(e) => e.target.style.backgroundColor = 'hsl(var(--primary))'}
             >
               Next
             </button>
@@ -902,8 +908,8 @@ const TechnicianRegister = () => {
               disabled={loading}
               style={{
                 padding: `${spacing.md} ${spacing.lg}`,
-                backgroundColor: loading ? colors.text.light : colors.success,
-                color: 'white',
+                backgroundColor: loading ? 'hsl(var(--muted-foreground))' : 'hsl(var(--primary))',
+                color: 'hsl(var(--primary-foreground))',
                 border: 'none',
                 borderRadius: '0.5rem',
                 fontWeight: typography.fontWeight.semibold,

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router';
 import { ChevronRight, LayoutDashboard, LogIn, LogOut, Menu, Wrench, X } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import { brand, navigation } from '../data/siteContent';
 import ThemeToggle from './ui/ThemeToggle';
 
