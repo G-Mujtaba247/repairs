@@ -97,6 +97,48 @@ export const repairCategories = [
     icon: '🍳',
     issues: ['Not Cooling', 'Not Heating', 'Making Noise', 'Leaking Water', 'Error Codes'],
   },
+  {
+    id: 'gaming',
+    name: 'Gaming Consoles',
+    description: 'PlayStation, Xbox, Nintendo, and handheld consoles',
+    icon: '🎮',
+    issues: ['Won’t Power On', 'HDMI Port Repair', 'Overheating', 'Disc Drive Problems', 'Controller Issues'],
+  },
+  {
+    id: 'tv-audio',
+    name: 'TVs & Audio',
+    description: 'Televisions, speakers, soundbars, and home audio systems',
+    icon: '📺',
+    issues: ['No Picture', 'No Sound', 'Screen Lines', 'Power Supply Failure', 'Connectivity Problems'],
+  },
+  {
+    id: 'wearables',
+    name: 'Smartwatches & Wearables',
+    description: 'Smartwatches, fitness trackers, and wearable devices',
+    icon: '⌚',
+    issues: ['Cracked Display', 'Battery Drain', 'Charging Problems', 'Button Repair', 'Sensor Issues'],
+  },
+  {
+    id: 'cameras',
+    name: 'Cameras & Optics',
+    description: 'Digital cameras, action cameras, lenses, and drones',
+    icon: '📷',
+    issues: ['Lens Problems', 'Camera Won’t Turn On', 'Sensor Cleaning', 'Shutter Repair', 'Water Damage'],
+  },
+  {
+    id: 'networking',
+    name: 'Printers & Networking',
+    description: 'Printers, routers, modems, and network equipment',
+    icon: '🖨️',
+    issues: ['Printer Jams', 'Print Quality', 'Wi-Fi Issues', 'Router Setup', 'Network Configuration'],
+  },
+  {
+    id: 'tools',
+    name: 'Power Tools & Small Devices',
+    description: 'Cordless tools, drills, vacuums, and small electronics',
+    icon: '🔧',
+    issues: ['Not Starting', 'Battery Replacement', 'Motor Failure', 'Switch Repair', 'Excessive Noise'],
+  },
 ];
 
 export const repairPriorities = [
