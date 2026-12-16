@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useLocation, Outlet } from 'react-router-dom';
 import {
     LayoutDashboard,
@@ -13,6 +13,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent } from "@/components/ui/sheet";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import ThemeToggle from "@/components/ui/ThemeToggle";
 
 const navItems = [
     { name: 'Dashboard', path: '/', icon: LayoutDashboard },
@@ -56,8 +57,8 @@ const Sidebar = ({ className, onClose }) => {
             </nav>
             <div className="p-4 border-t">
                 <div className="flex items-center gap-3 p-2 rounded-lg bg-muted/50">
-                    <Avatar>
-                        <AvatarImage src="https://github.com/shadcn.png" />
+                    <Avatar aria-label="Admin account">
+                        <AvatarImage alt="" />
                         <AvatarFallback>AD</AvatarFallback>
                     </Avatar>
                     <div className="flex-1 min-w-0">
@@ -72,6 +73,14 @@ const Sidebar = ({ className, onClose }) => {
 
 export default function Layout() {
     const [isMobileOpen, setIsMobileOpen] = useState(false);
+    const location = useLocation();
+
+    useEffect(() => {
+        const routeName = navItems.find((item) =>
+            item.path === '/' ? location.pathname === '/' : location.pathname.startsWith(item.path)
+        )?.name;
+        document.title = routeName ? `RepairHub CMS | ${routeName}` : 'RepairHub CMS';
+    }, [location.pathname]);
 
     return (
         <div className="min-h-screen bg-background flex">
@@ -95,12 +104,13 @@ export default function Layout() {
                         size="icon"
                         className="md:hidden"
                         onClick={() => setIsMobileOpen(true)}
+                        aria-label="Open admin navigation"
                     >
                         <Menu className="w-5 h-5" />
                     </Button>
 
                     <div className="flex items-center gap-4">
-                        {/* Add header actions here like notifications, search, etc */}
+                        <ThemeToggle />
                     </div>
                 </header>
 

@@ -9,7 +9,7 @@ export const ThemeProvider = ({ children }) => {
       if (stored) return stored;
       const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
       return prefersDark ? 'dark' : 'light';
-    } catch (e) {
+    } catch {
       return 'light';
     }
   });
@@ -18,7 +18,7 @@ export const ThemeProvider = ({ children }) => {
     const root = document.documentElement;
     if (theme === 'dark') root.classList.add('dark');
     else root.classList.remove('dark');
-    try { localStorage.setItem('repairs_theme', theme); } catch (e) {}
+    try { localStorage.setItem('repairs_theme', theme); } catch { /* Storage may be unavailable. */ }
   }, [theme]);
 
   const toggle = () => setTheme(t => (t === 'dark' ? 'light' : 'dark'));

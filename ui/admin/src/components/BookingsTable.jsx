@@ -1,4 +1,8 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 const BookingsTable = ({ bookings = [] }) => {
   const [filter, setFilter] = useState('all');
@@ -6,135 +10,130 @@ const BookingsTable = ({ bookings = [] }) => {
   const defaultBookings = [
     {
       id: 1,
-      customer: 'John Doe',
+      customer: 'Olivia Martin',
       device: 'iPhone 13',
       issue: 'Cracked Screen',
       date: '2026-06-25',
       time: '10:00 AM',
       status: 'confirmed',
-      technician: 'Sarah Johnson',
+      technician: 'Daniel Carter',
     },
     {
       id: 2,
-      customer: 'Jane Smith',
+      customer: 'Noah Williams',
       device: 'MacBook Pro',
       issue: 'Battery Not Charging',
       date: '2026-06-25',
       time: '2:00 PM',
       status: 'in_progress',
-      technician: 'Michael Chen',
+      technician: 'Maya Patel',
     },
     {
       id: 3,
-      customer: 'Bob Wilson',
+      customer: 'Sophia Nguyen',
       device: 'Samsung TV',
       issue: 'No Image',
       date: '2026-06-24',
       time: '11:00 AM',
       status: 'completed',
-      technician: 'Emily Davis',
+      technician: 'Jordan Kim',
     },
     {
       id: 4,
-      customer: 'Alice Johnson',
+      customer: 'Ethan Brooks',
       device: 'Refrigerator',
       issue: 'Not Cooling',
       date: '2026-06-26',
       time: '9:00 AM',
       status: 'pending',
-      technician: 'David Wilson',
+      technician: 'Elena Rivera',
     },
   ];
 
-  const statusColors = {
-    pending: { bg: '#f3f4f6', color: '#9ca3af', label: 'Pending' },
-    confirmed: { bg: '#dbeafe', color: '#3b82f6', label: 'Confirmed' },
-    in_progress: { bg: '#fef3c7', color: '#f59e0b', label: 'In Progress' },
-    completed: { bg: '#d1fae5', color: '#10b981', label: 'Completed' },
+  const statusDetails = {
+    pending: { label: 'Pending', variant: 'secondary' },
+    confirmed: { label: 'Confirmed', variant: 'info' },
+    in_progress: { label: 'In progress', variant: 'warning' },
+    completed: { label: 'Completed', variant: 'success' },
   };
 
   const items = bookings.length > 0 ? bookings : defaultBookings;
-  const filtered = filter === 'all' ? items : items.filter(b => b.status === filter);
+  const filtered = useMemo(
+    () => filter === 'all' ? items : items.filter((booking) => booking.status === filter),
+    [filter, items]
+  );
 
   return (
-    <div className="bg-white rounded-lg shadow-md">
+    <div className="overflow-hidden rounded-xl border border-border bg-card shadow-sm">
       {/* Filters */}
-      <div className="p-6 border-b border-gray-200">
-        <div className="flex gap-2 flex-wrap">
-          <button
+      <div className="border-b border-border p-4 sm:p-6">
+        <div className="flex flex-wrap gap-2" aria-label="Filter bookings">
+          <Button
+            type="button"
+            size="sm"
+            variant={filter === 'all' ? 'default' : 'outline'}
+            aria-pressed={filter === 'all'}
             onClick={() => setFilter('all')}
-            className={`px-4 py-2 rounded-lg font-medium transition-all ${
-              filter === 'all'
-                ? 'bg-sky-500 text-white'
-                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-            }`}
           >
             All
-          </button>
+          </Button>
           {['pending', 'confirmed', 'in_progress', 'completed'].map(status => (
-            <button
+            <Button
+              type="button"
               key={status}
+              size="sm"
+              variant={filter === status ? 'default' : 'outline'}
+              aria-pressed={filter === status}
               onClick={() => setFilter(status)}
-              className={`px-4 py-2 rounded-lg font-medium transition-all ${
-                filter === status
-                  ? 'bg-sky-500 text-white'
-                  : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-              }`}
             >
-              {statusColors[status].label}
-            </button>
+              {statusDetails[status].label}
+            </Button>
           ))}
         </div>
       </div>
 
       {/* Table */}
       <div className="overflow-x-auto">
-        <table className="w-full">
-          <thead className="bg-gray-50 border-b border-gray-200">
-            <tr>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-900">Customer</th>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-900">Device</th>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-900">Issue</th>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-900">Date & Time</th>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-900">Technician</th>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-900">Status</th>
-              <th className="px-6 py-3 text-left text-xs font-semibold text-gray-900">Action</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-200">
-            {filtered.map(booking => (
-              <tr key={booking.id} className="hover:bg-gray-50 transition-colors">
-                <td className="px-6 py-4 text-sm font-medium text-gray-900">{booking.customer}</td>
-                <td className="px-6 py-4 text-sm text-gray-600">{booking.device}</td>
-                <td className="px-6 py-4 text-sm text-gray-600">{booking.issue}</td>
-                <td className="px-6 py-4 text-sm text-gray-600">{booking.date} {booking.time}</td>
-                <td className="px-6 py-4 text-sm text-gray-600">{booking.technician}</td>
-                <td className="px-6 py-4">
-                  <span
-                    className="px-3 py-1 rounded-full text-xs font-semibold"
-                    style={{
-                      backgroundColor: statusColors[booking.status].bg,
-                      color: statusColors[booking.status].color,
-                    }}
-                  >
-                    {statusColors[booking.status].label}
-                  </span>
-                </td>
-                <td className="px-6 py-4">
-                  <button className="text-sky-600 hover:text-sky-800 font-medium text-sm">
-                    Edit
-                  </button>
-                </td>
-              </tr>
+        <Table>
+          <TableHeader className="bg-muted/40">
+            <TableRow>
+              <TableHead>Customer</TableHead>
+              <TableHead>Device</TableHead>
+              <TableHead>Issue</TableHead>
+              <TableHead>Date & time</TableHead>
+              <TableHead>Technician</TableHead>
+              <TableHead>Status</TableHead>
+              <TableHead>Action</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {filtered.map((booking) => (
+              <TableRow key={booking.id}>
+                <TableCell className="font-medium text-foreground">{booking.customer}</TableCell>
+                <TableCell>{booking.device}</TableCell>
+                <TableCell className="max-w-52 truncate">{booking.issue}</TableCell>
+                <TableCell>{booking.date} · {booking.time}</TableCell>
+                <TableCell>{booking.technician}</TableCell>
+                <TableCell>
+                  <Badge variant={statusDetails[booking.status].variant}>
+                    {statusDetails[booking.status].label}
+                  </Badge>
+                </TableCell>
+                <TableCell>
+                  <Button type="button" variant="ghost" size="sm">Edit</Button>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
 
       {filtered.length === 0 && (
-        <div className="p-8 text-center text-gray-500">
-          No bookings found
-        </div>
+        <EmptyState
+          title="No bookings found"
+          description="Try another status filter or create a new booking."
+          action={<Button asChild><a href="/booking">View bookings</a></Button>}
+        />
       )}
     </div>
   );

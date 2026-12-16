@@ -36,7 +36,7 @@ class ErrorBoundary extends React.Component {
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4">
-                            {process.env.NODE_ENV === 'development' && (
+                            {import.meta.env.DEV && (
                                 <div className="bg-muted p-3 rounded text-xs overflow-auto max-h-48">
                                     <p className="font-mono text-destructive font-bold mb-2">
                                         {this.state.error?.toString()}

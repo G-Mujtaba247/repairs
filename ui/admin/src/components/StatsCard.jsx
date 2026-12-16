@@ -1,21 +1,33 @@
 import React from 'react';
+import { CalendarCheck, Clock3, DollarSign, Wrench } from 'lucide-react';
 
 const StatsCard = ({ icon, label, value, trend, trendDirection = 'up' }) => {
   const isPositive = trendDirection === 'up';
+  const icons = {
+    Calendar: CalendarCheck,
+    Wrench,
+    Clock: Clock3,
+    DollarSign,
+  };
+  const Icon = icons[icon];
   
   return (
-    <div className="bg-white rounded-lg shadow-md p-6 border-l-4 border-sky-500">
+    <div className="rounded-xl border border-border bg-card p-6 shadow-sm">
       <div className="flex items-center justify-between">
         <div>
-          <p className="text-gray-600 text-sm font-medium">{label}</p>
-          <p className="text-3xl font-bold text-gray-900 mt-2">{value}</p>
+          <p className="text-sm font-medium text-muted-foreground">{label}</p>
+          <p className="mt-2 text-3xl font-bold text-foreground">{value}</p>
           {trend && (
-            <p className={`text-sm mt-2 ${isPositive ? 'text-green-600' : 'text-red-600'}`}>
+            <p className={`mt-2 text-sm ${isPositive ? 'text-success' : 'text-destructive'}`}>
               {isPositive ? '↑' : '↓'} {trend} vs last month
             </p>
           )}
         </div>
-        <div className="text-4xl">{icon}</div>
+        {Icon && (
+          <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <Icon className="h-5 w-5" aria-hidden="true" />
+          </div>
+        )}
       </div>
     </div>
   );
