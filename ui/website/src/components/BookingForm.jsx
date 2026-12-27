@@ -1,4 +1,7 @@
 import React, { useState } from 'react';
+import { Check } from 'lucide-react';
+import CategoryIcon from './CategoryIcon';
+import { formatDateTime } from '../lib/formatters';
 import { repairCategories, repairPriorities } from '../resources/designSystem';
 import { validateEmail, validatePhone } from '../lib/validations';
 
@@ -111,17 +114,17 @@ const BookingForm = ({ onSubmit, onCancel, technicianId, submitting = false, sub
               <div
                 aria-current={step === s.number ? 'step' : undefined}
                 aria-label={`Step ${s.number}: ${s.label}`}
-                className={`w-10 h-10 rounded-full flex items-center justify-center font-semibold transition-all ${
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold transition-all sm:h-10 sm:w-10 ${
                   step >= s.number
                     ? 'bg-primary text-primary-foreground'
                     : 'bg-muted text-muted-foreground'
                 }`}
               >
-                {step > s.number ? '✓' : s.number}
+                {step > s.number ? <Check className="h-4 w-4" aria-hidden="true" /> : s.number}
               </div>
               {idx < steps.length - 1 && (
                 <div
-                  className={`flex-1 h-1 mx-2 ${
+                  className={`mx-1 h-1 flex-1 rounded-full sm:mx-2 ${
                     step > s.number ? 'bg-primary' : 'bg-muted'
                   }`}
                 ></div>
@@ -155,7 +158,9 @@ const BookingForm = ({ onSubmit, onCancel, technicianId, submitting = false, sub
                     : 'border-border hover:border-primary/50'
                 }`}
               >
-                <div className="text-3xl mb-2">{category.icon}</div>
+                <div className="mb-3 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                  <CategoryIcon categoryId={category.id} className="h-5 w-5" />
+                </div>
                 <h3 className="font-semibold text-foreground">{category.name}</h3>
                 <p className="text-sm text-muted-foreground">{category.description}</p>
               </button>
@@ -371,7 +376,7 @@ const BookingForm = ({ onSubmit, onCancel, technicianId, submitting = false, sub
               </div>
               <div className="flex flex-wrap justify-between gap-2 border-t border-border pt-3">
                 <span className="text-muted-foreground">Date &amp; time:</span>
-                <span className="font-semibold text-foreground">{formData.date} at {formData.time}</span>
+                <span className="font-semibold text-foreground">{formatDateTime(formData.date, formData.time)}</span>
               </div>
               <div className="flex flex-wrap justify-between gap-2">
                 <span className="text-muted-foreground">Name:</span>

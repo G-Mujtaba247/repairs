@@ -1,14 +1,24 @@
 import React from 'react'
 import { Sun, Moon } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { useTheme } from '../../context/ThemeProvider'
 
 const ThemeToggle = () => {
   const { theme, toggle } = useTheme()
+  const isDark = theme === 'dark'
+
   return (
-    <button onClick={toggle} className="flex items-center gap-2 px-3 py-2 rounded hover:bg-gray-700">
-      {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
-      <span className="text-sm text-gray-200">{theme === 'dark' ? 'Light' : 'Dark'}</span>
-    </button>
+    <Button
+      type="button"
+      variant="ghost"
+      size="sm"
+      onClick={toggle}
+      aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+      className="gap-2 text-foreground hover:bg-accent"
+    >
+      {isDark ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
+      <span className="hidden text-sm sm:inline">{isDark ? 'Light' : 'Dark'}</span>
+    </Button>
   )
 }
 

@@ -3,6 +3,7 @@ import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { Wrench, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '../context/useAuth';
+import ThemeToggle from '../components/ui/ThemeToggle';
 
 const Auth = () => {
   const navigate  = useNavigate();
@@ -69,15 +70,18 @@ const Auth = () => {
   };
 
   return (
-    <main className="min-h-screen bg-muted  flex items-center justify-center py-12 px-4">
+    <main className="relative flex min-h-screen items-center justify-center bg-muted/50 px-4 py-12">
+      <div className="absolute right-4 top-4">
+        <ThemeToggle />
+      </div>
       <div className="w-full max-w-md">
         {/* Logo */}
-        <div className="text-center mb-8">
+        <div className="mb-8 text-center">
           <Link to="/" className="group inline-flex min-h-11 items-center gap-2">
-            <div className="bg-primary text-background p-2 rounded-lg group-hover:bg-primary/90 transition-colors">
-              <Wrench className="w-5 h-5" />
+            <div className="rounded-lg bg-primary p-2 text-primary-foreground transition-colors group-hover:bg-primary/90">
+              <Wrench className="h-5 w-5" aria-hidden="true" />
             </div>
-            <span className="text-xl font-bold text-foreground ">RepairHub</span>
+            <span className="text-xl font-bold tracking-tight text-foreground">RepairHub</span>
           </Link>
         </div>
 
@@ -99,26 +103,27 @@ const Auth = () => {
 
           {/* Error banner */}
           {error && (
-            <p className="bg-destructive/10  text-destructive  border border-destructive/30  rounded-lg p-3 text-sm">
+            <p className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive" role="alert">
               {error}
             </p>
           )}
 
           {/* Name field (register only) */}
           {mode === 'register' && (
-            <div className="space-y-1">
-              <label htmlFor="name" className="text-sm font-medium text-foreground ">
+            <div className="space-y-1.5">
+              <label htmlFor="name" className="text-sm font-medium text-foreground">
                 Full name
               </label>
               <input
                 id="name"
                 name="name"
                 type="text"
+                autoComplete="name"
                 required
-                placeholder="John Doe"
+                placeholder="Enter your full name"
                 value={form.name}
                 onChange={handleChange}
-                className="w-full border border-border  rounded-lg px-4 py-3 text-sm bg-card  text-foreground  placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
+                className="min-h-11 w-full rounded-lg border border-input bg-background px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring"
               />
             </div>
           )}
@@ -190,9 +195,9 @@ const Auth = () => {
           <button
             type="submit"
             disabled={loading}
-            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary py-3 font-semibold text-background transition-colors hover:bg-primary/90 disabled:opacity-60"
+            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary py-3 font-semibold text-primary-foreground transition-colors hover:bg-primary/90 active:translate-y-px disabled:opacity-60"
           >
-            {loading && <Loader2 size={16} className="animate-spin" />}
+            {loading && <Loader2 size={16} className="animate-spin" aria-hidden="true" />}
             {loading ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}
           </button>
 

@@ -1,236 +1,420 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import axios from 'axios';
+import { toast } from 'sonner';
+import {
+    AlertCircle,
+    Bug,
+    CalendarDays,
+    Layers2,
+    Mail,
+    MessageSquareText,
+    Phone,
+    RefreshCw,
+    Search,
+    Trash2,
+    User,
+} from 'lucide-react';
 import {
     Table,
     TableBody,
-    TableCaption,
     TableCell,
     TableHead,
     TableHeader,
     TableRow,
-} from "@/components/ui/table"
+} from '@/components/ui/table';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Badge } from '@/components/ui/badge';
+import Skeleton from '@/components/ui/Skeleton';
+import { EmptyState } from '@/components/ui/EmptyState';
 import {
     Select,
     SelectContent,
     SelectGroup,
     SelectItem,
-    SelectLabel,
     SelectTrigger,
     SelectValue,
-} from "@/components/ui/select"
-import { Bug, CalendarDays, Layers2, Mail, Mailbox, Pencil, Phone, Trash2, User } from 'lucide-react';
-import axios from 'axios';
+} from '@/components/ui/select';
+import ConfirmDialog from '@/components/ConfirmDialog';
 import { ALL_BOOKINGS, DELETE_BOOKING, UPDATE_BOOKING } from '@/resources/server_apis';
-import moment from 'moment';
-import { toast } from 'sonner';
+import { getBookingStatusMeta } from '@/resources/designSystem';
+import { formatDateTime, pluralize } from '@/lib/formatters';
+
+const statusOptions = [
+    { value: 'pending', label: 'Pending' },
+    { value: 'confirmed', label: 'Confirmed' },
+    { value: 'processing', label: 'Processing' },
+    { value: 'completed', label: 'Completed' },
+    { value: 'cancelled', label: 'Cancelled' },
+];
 
 export default function Booking() {
     const [bookings, setBookings] = useState([]);
-    const [selectedBooking, setSelectedBooking] = useState(null);
     const [selectedBookings, setSelectedBookings] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
+    const [query, setQuery] = useState('');
+    const [statusFilter, setStatusFilter] = useState('all');
+    const [updatingId, setUpdatingId] = useState(null);
+    const [deleteTarget, setDeleteTarget] = useState(null); // { mode: 'single' | 'bulk', id?: string }
+    const [deleting, setDeleting] = useState(false);
 
-    const fetchBookings = async () => {
+    const fetchBookings = useCallback(async () => {
+        setLoading(true);
+        setError('');
         try {
             const response = await axios.get(ALL_BOOKINGS);
-            setBookings(response.data.bookings);
-        } catch (error) {
-            console.error('Error fetching bookings:', error);
+            setBookings(Array.isArray(response.data?.bookings) ? response.data.bookings : []);
+        } catch {
+            setError('Unable to load bookings. Please check your connection and try again.');
+        } finally {
+            setLoading(false);
         }
-    };
-    useEffect(() => {
-        fetchBookings();
     }, []);
 
-    // Handle select all checkboxes
+    useEffect(() => {
+        fetchBookings();
+    }, [fetchBookings]);
+
+    const filteredBookings = useMemo(() => {
+        const q = query.trim().toLowerCase();
+        return bookings.filter((booking) => {
+            const matchesStatus = statusFilter === 'all' || booking.status === statusFilter;
+            const fullName = `${booking.firstName || ''} ${booking.lastName || ''}`.trim();
+            const matchesQuery = !q || [fullName, booking.email, booking.phone, booking.category, booking.issue, booking.message]
+                .filter(Boolean)
+                .some((val) => String(val).toLowerCase().includes(q));
+            return matchesStatus && matchesQuery;
+        });
+    }, [bookings, query, statusFilter]);
+
+    const allFilteredSelected =
+        filteredBookings.length > 0 &&
+        filteredBookings.every((booking) => selectedBookings.includes(booking._id));
+
     const handleSelectAll = (checked) => {
         if (checked) {
-            setSelectedBookings(bookings.map(booking => booking._id));
+            setSelectedBookings(filteredBookings.map((booking) => booking._id));
         } else {
             setSelectedBookings([]);
         }
     };
 
-    // Handle individual checkbox
     const handleSelectBooking = (bookingId, checked) => {
-        if (checked) {
-            setSelectedBookings(prev => [...prev, bookingId]);
-        } else {
-            setSelectedBookings(prev => prev.filter(id => id !== bookingId));
-        }
+        setSelectedBookings((prev) =>
+            checked ? [...new Set([...prev, bookingId])] : prev.filter((id) => id !== bookingId)
+        );
     };
-
 
     const handleBookingStatusChange = async (bookingId, status) => {
-        setSelectedBooking((prev) => ({ ...prev, [bookingId]: status }));
+        setUpdatingId(bookingId);
         try {
             const response = await axios.patch(UPDATE_BOOKING, { bookingId, status });
-            if (response.data.status == true) {
-                toast.success(response.data.message);
-                await fetchBookings();
+            if (response.data?.status === true) {
+                toast.success(response.data.message || 'Booking status updated.');
+                setBookings((prev) =>
+                    prev.map((item) => (item._id === bookingId ? { ...item, status } : item))
+                );
             } else {
-                toast.error(response.data.message);
+                toast.error(response.data?.message || 'Unable to update booking status.');
             }
-        } catch (error) {
-            console.log("Error: ", error);
-            toast.error("Something went wrong");
+        } catch {
+            toast.error('Unable to update booking status. Please try again.');
+        } finally {
+            setUpdatingId(null);
         }
-    }
+    };
 
-    const handleDeleteBooking = async (bookingId) => {
-        if (!window.confirm("Are your sure you want to delete this booking?")) return; // gaurded clause
+    const confirmDelete = async () => {
+        if (!deleteTarget) return;
+        setDeleting(true);
         try {
-            const response = await axios.delete(`${DELETE_BOOKING}/${bookingId}`);
-            if (response.data.status == true) {
-                toast.success(response.data.message);
-                await fetchBookings();
+            if (deleteTarget.mode === 'single') {
+                const response = await axios.delete(`${DELETE_BOOKING}/${deleteTarget.id}`);
+                if (response.data?.status === true) {
+                    toast.success(response.data.message || 'Booking deleted.');
+                    setSelectedBookings((prev) => prev.filter((id) => id !== deleteTarget.id));
+                    await fetchBookings();
+                } else {
+                    toast.error(response.data?.message || 'Unable to delete booking.');
+                }
             } else {
-                toast.error(response.data.message);
+                await Promise.all(selectedBookings.map((id) => axios.delete(`${DELETE_BOOKING}/${id}`)));
+                toast.success(`Deleted ${pluralize(selectedBookings.length, 'booking')}.`);
+                setSelectedBookings([]);
+                await fetchBookings();
             }
-        } catch (error) {
-            console.log("Error: ", error);
-            toast.error("Something went wrong");
+        } catch {
+            toast.error('Unable to delete the selected booking(s). Please try again.');
+        } finally {
+            setDeleting(false);
+            setDeleteTarget(null);
         }
-    }
-
-    const handleBulkDelete = async () => {
-        if (!window.confirm(`Are you sure you want to delete ${selectedBookings.length} booking(s)?`)) return;
-
-        try {
-            const deletePromises = selectedBookings.map(bookingId =>
-                axios.delete(`${DELETE_BOOKING}/${bookingId}`)
-            );
-
-            await Promise.all(deletePromises);
-
-            toast.success(`Successfully deleted ${selectedBookings.length} booking(s)`);
-            setSelectedBookings([]);
-            await fetchBookings();
-        } catch (error) {
-            console.log("Error: ", error);
-            toast.error("Failed to delete some bookings");
-        }
-    }
+    };
 
     return (
         <div className="space-y-6">
-            <div>
-                <h2 className="text-3xl font-bold tracking-tight">Booking Page</h2>
-                <p className="text-muted-foreground">Manage the content of your Booking page.</p>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+                <div>
+                    <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Bookings</h1>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                        Review incoming repair requests and update their status.
+                    </p>
+                </div>
+                <Button type="button" variant="outline" size="sm" onClick={fetchBookings} disabled={loading} className="w-full sm:w-auto">
+                    <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+                    Refresh
+                </Button>
             </div>
 
-            <div className="grid gap-6">
-                <Card>
-                    <CardHeader>
-                        <div className="flex items-center justify-between">
-                            <div>
-                                <CardTitle>Booking List</CardTitle>
-                                <CardDescription>Manage the booking list.</CardDescription>
-                            </div>
-                            {selectedBookings.length > 0 && (
-                                <Button
-                                    variant="outline"
-                                    onClick={handleBulkDelete}
-                                    className="gap-2 text-red-600 border-red-300 hover:bg-red-50 hover:text-red-700 hover:border-red-400"
-                                >
-                                    <Trash2 className="h-4 w-4" />
-                                    Delete ({selectedBookings.length})
-                                </Button>
-                            )}
+            <Card>
+                <CardHeader className="space-y-4">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <CardTitle className="text-lg">Booking list</CardTitle>
+                            <CardDescription>
+                                {loading ? 'Loading bookings…' : `${pluralize(filteredBookings.length, 'booking')} shown`}
+                            </CardDescription>
                         </div>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead className="w-[40px]">
-                                        <Checkbox
-                                            checked={bookings.length > 0 && selectedBookings.length === bookings.length}
-                                            onCheckedChange={handleSelectAll}
-                                        />
-                                    </TableHead>
-                                    <TableHead className="w-[30px]">ID</TableHead>
-                                    <TableHead className="w-[30px]">&nbsp;</TableHead>
-                                    <TableHead>Status</TableHead>
-                                    <TableHead>User Details</TableHead>
-                                    <TableHead>Appliance Details</TableHead>
-                                </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {
-                                    bookings.length > 0 ?
-                                        bookings.map((booking, index) => (
-                                            <TableRow>
-                                                <TableCell className="font-medium">
+                        {selectedBookings.length > 0 && (
+                            <Button
+                                type="button"
+                                variant="destructive"
+                                size="sm"
+                                onClick={() => setDeleteTarget({ mode: 'bulk' })}
+                                className="w-full sm:w-auto"
+                            >
+                                <Trash2 className="h-4 w-4" aria-hidden="true" />
+                                Delete selected ({selectedBookings.length})
+                            </Button>
+                        )}
+                    </div>
+
+                    <div className="flex flex-col gap-3 sm:flex-row">
+                        <div className="relative flex-1">
+                            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                            <Input
+                                type="search"
+                                value={query}
+                                onChange={(e) => setQuery(e.target.value)}
+                                placeholder="Search by customer, email, category, or issue…"
+                                aria-label="Search bookings"
+                                className="h-10 pl-9 text-sm"
+                            />
+                        </div>
+                        <Select value={statusFilter} onValueChange={setStatusFilter}>
+                            <SelectTrigger className="h-10 w-full sm:w-48" aria-label="Filter bookings by status">
+                                <SelectValue placeholder="All statuses" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="all">All statuses</SelectItem>
+                                {statusOptions.map((option) => (
+                                    <SelectItem key={option.value} value={option.value}>
+                                        {option.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                    </div>
+                </CardHeader>
+
+                <CardContent className="p-0">
+                    {error && (
+                        <div className="m-6 flex flex-col items-start justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive sm:flex-row sm:items-center" role="alert">
+                            <div className="flex items-start gap-2.5">
+                                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                                <span>{error}</span>
+                            </div>
+                            <Button type="button" variant="outline" size="sm" onClick={fetchBookings}>
+                                Try again
+                            </Button>
+                        </div>
+                    )}
+
+                    {loading && (
+                        <div className="space-y-3 p-6" aria-label="Loading bookings">
+                            {[0, 1, 2].map((row) => (
+                                <div key={row} className="grid gap-3 rounded-lg border border-border p-4 sm:grid-cols-3">
+                                    <Skeleton className="h-5 w-2/3" />
+                                    <Skeleton className="h-12 w-full" />
+                                    <Skeleton className="h-12 w-full" />
+                                </div>
+                            ))}
+                        </div>
+                    )}
+
+                    {!loading && !error && filteredBookings.length > 0 && (
+                        <div className="overflow-x-auto">
+                            <Table>
+                                <TableHeader className="bg-muted/40">
+                                    <TableRow>
+                                        <TableHead className="w-12">
+                                            <Checkbox
+                                                checked={allFilteredSelected}
+                                                onCheckedChange={handleSelectAll}
+                                                aria-label="Select all visible bookings"
+                                            />
+                                        </TableHead>
+                                        <TableHead className="w-12">#</TableHead>
+                                        <TableHead className="min-w-44">Status</TableHead>
+                                        <TableHead className="min-w-64">Customer</TableHead>
+                                        <TableHead className="min-w-72">Repair details</TableHead>
+                                        <TableHead className="w-16 text-right">Action</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {filteredBookings.map((booking, index) => {
+                                        const customerName = `${booking.firstName || ''} ${booking.lastName || ''}`.trim() || 'Unknown customer';
+                                        const statusMeta = getBookingStatusMeta(booking.status);
+                                        return (
+                                            <TableRow key={booking._id || index}>
+                                                <TableCell>
                                                     <Checkbox
                                                         checked={selectedBookings.includes(booking._id)}
                                                         onCheckedChange={(checked) => handleSelectBooking(booking._id, checked)}
+                                                        aria-label={`Select booking for ${customerName}`}
                                                     />
                                                 </TableCell>
-                                                <TableCell className="font-medium">{index + 1}</TableCell>
-                                                <TableCell className="font-medium">
-                                                    <Trash2 onClick={() => handleDeleteBooking(booking._id)} className="cursor-pointer w-5 h-5 hover:text-red-500" />
-                                                </TableCell>
-                                                <TableCell className='w-[150px]'>
-                                                    <Select onValueChange={(e) => handleBookingStatusChange(booking._id, e)} value={booking.status}>
-                                                        <SelectTrigger className="w-full">
-                                                            <SelectValue placeholder="Select a status" />
-                                                        </SelectTrigger>
-                                                        <SelectContent>
-                                                            <SelectGroup>
-                                                                <SelectItem value="pending">Pending</SelectItem>
-                                                                <SelectItem value="confirmed">Confirmed</SelectItem>
-                                                                <SelectItem value="processing">Processing</SelectItem>
-                                                                <SelectItem value="completed">Completed</SelectItem>
-                                                                <SelectItem value="cancelled">Cancelled</SelectItem>
-                                                            </SelectGroup>
-                                                        </SelectContent>
-                                                    </Select>
-                                                </TableCell>
-                                                <TableCell className="w-[350px]">
-                                                    <div className='bg-gray-100 p-2 rounded'>
-                                                        <p className='font-bold text-lg'> <User className='inline -mt-1' /> {booking.firstName + " " + booking.lastName}</p>
-                                                        <div className='mt-3'>
-                                                            <p className='text-gray-600'> <Mail size={16} className='inline -mt-1 ml-1 mr-3' />{booking.email}</p>
-                                                            <p className='text-gray-600'> <Phone size={16} className='inline -mt-1 ml-1 mr-3' />{booking.phone}</p>
-                                                        </div>
+                                                <TableCell className="font-medium text-muted-foreground">{index + 1}</TableCell>
+                                                <TableCell>
+                                                    <div className="space-y-2">
+                                                        <Select
+                                                            value={booking.status}
+                                                            disabled={updatingId === booking._id}
+                                                            onValueChange={(value) => handleBookingStatusChange(booking._id, value)}
+                                                        >
+                                                            <SelectTrigger className="h-9 w-full" aria-label={`Update status for ${customerName}`}>
+                                                                <SelectValue placeholder="Select status" />
+                                                            </SelectTrigger>
+                                                            <SelectContent>
+                                                                <SelectGroup>
+                                                                    {statusOptions.map((option) => (
+                                                                        <SelectItem key={option.value} value={option.value}>
+                                                                            {option.label}
+                                                                        </SelectItem>
+                                                                    ))}
+                                                                </SelectGroup>
+                                                            </SelectContent>
+                                                        </Select>
+                                                        <Badge variant={statusMeta.variant}>{statusMeta.label}</Badge>
                                                     </div>
                                                 </TableCell>
                                                 <TableCell>
-                                                    <div className='bg-gray-100 p-2 rounded'>
-                                                        <div className='flex items-center justify-between gap-2'>
-                                                            <p className='font-bold text-lg capitalize'> <Layers2 className='inline -mt-1' /> {booking.category}</p>
-                                                            <p className='bg-white p-1 text-xs font-bold rounded text-purple-600'>
-                                                                <CalendarDays className='h-4 w-4 inline -mt-1 ml-1 mr-1' /> {booking.createdAt && moment(booking.createdAt).format('llll')}
+                                                    <div className="space-y-1.5 rounded-lg border border-border/60 bg-muted/40 p-3 text-sm">
+                                                        <p className="flex items-center gap-2 font-semibold text-foreground">
+                                                            <User className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                                                            <span className="truncate">{customerName}</span>
+                                                        </p>
+                                                        {booking.email && (
+                                                            <p className="flex items-center gap-2 text-muted-foreground">
+                                                                <Mail className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                                                <a href={`mailto:${booking.email}`} className="truncate hover:text-foreground hover:underline">
+                                                                    {booking.email}
+                                                                </a>
                                                             </p>
-                                                        </div>
-                                                        <div className='mt-3'>
-                                                            <p className='text-gray-600'> <Bug size={16} className='inline -mt-1 ml-1 mr-3' />{booking.issue}</p>
-                                                            <p className='text-gray-600 flex items-start gap-2'> <div><Mailbox size={16} className='mt-1 ml-1' /></div>
-                                                                <span className='block'>
-                                                                    {booking.message}
-                                                                </span>
+                                                        )}
+                                                        {booking.phone && (
+                                                            <p className="flex items-center gap-2 text-muted-foreground">
+                                                                <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                                                <a href={`tel:${booking.phone}`} className="hover:text-foreground hover:underline">
+                                                                    {booking.phone}
+                                                                </a>
                                                             </p>
-                                                        </div>
+                                                        )}
                                                     </div>
                                                 </TableCell>
+                                                <TableCell>
+                                                    <div className="space-y-2 rounded-lg border border-border/60 bg-muted/40 p-3 text-sm">
+                                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                                            <p className="flex items-center gap-2 font-semibold capitalize text-foreground">
+                                                                <Layers2 className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                                                                {booking.category || 'General repair'}
+                                                            </p>
+                                                            {booking.createdAt && (
+                                                                <span className="inline-flex items-center gap-1 rounded-md bg-card px-2 py-0.5 text-xs font-medium text-muted-foreground border border-border/60">
+                                                                    <CalendarDays className="h-3 w-3 shrink-0" aria-hidden="true" />
+                                                                    {formatDateTime(booking.createdAt)}
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                        {booking.issue && (
+                                                            <p className="flex items-start gap-2 text-foreground">
+                                                                <Bug className="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
+                                                                <span>{booking.issue}</span>
+                                                            </p>
+                                                        )}
+                                                        {booking.message && (
+                                                            <div className="flex items-start gap-2 text-muted-foreground">
+                                                                <MessageSquareText className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                                                                <span className="line-clamp-3">{booking.message}</span>
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                </TableCell>
+                                                <TableCell className="text-right">
+                                                    <Button
+                                                        type="button"
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+                                                        aria-label={`Delete booking for ${customerName}`}
+                                                        onClick={() => setDeleteTarget({ mode: 'single', id: booking._id })}
+                                                    >
+                                                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                                                    </Button>
+                                                </TableCell>
                                             </TableRow>
-                                        ))
-                                        :
-                                        <TableRow>
-                                            <TableCell colSpan={4} className="h-24 text-center">
-                                                No bookings found.
-                                            </TableCell>
-                                        </TableRow>
+                                        );
+                                    })}
+                                </TableBody>
+                            </Table>
+                        </div>
+                    )}
+
+                    {!loading && !error && filteredBookings.length === 0 && (
+                        <div className="p-6">
+                            <EmptyState
+                                title={bookings.length === 0 ? 'No bookings yet' : 'No matching bookings'}
+                                description={
+                                    bookings.length === 0
+                                        ? 'Incoming repair requests from the website will appear here.'
+                                        : 'Try clearing your search or choosing another status filter.'
                                 }
-                            </TableBody>
-                        </Table>
-                    </CardContent>
-                </Card>
-            </div>
+                                action={
+                                    bookings.length > 0 && (
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            onClick={() => {
+                                                setQuery('');
+                                                setStatusFilter('all');
+                                            }}
+                                        >
+                                            Clear filters
+                                        </Button>
+                                    )
+                                }
+                            />
+                        </div>
+                    )}
+                </CardContent>
+            </Card>
+
+            <ConfirmDialog
+                open={Boolean(deleteTarget)}
+                onOpenChange={(open) => !open && setDeleteTarget(null)}
+                loading={deleting}
+                title={
+                    deleteTarget?.mode === 'bulk'
+                        ? `Delete ${pluralize(selectedBookings.length, 'booking')}?`
+                        : 'Delete this booking?'
+                }
+                description="This action cannot be undone. The booking record will be permanently removed."
+                confirmLabel="Delete"
+                onConfirm={confirmDelete}
+            />
         </div>
     );
 }
-
-

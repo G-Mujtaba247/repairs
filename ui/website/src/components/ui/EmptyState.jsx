@@ -1,12 +1,24 @@
 import React from 'react';
+import { Inbox } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
-const EmptyState = ({ title = 'No Data', description = '', icon = '📭', action }) => {
+const EmptyState = ({ title = 'No data available', description = '', icon, action, className = '' }) => {
   return (
-    <div className="bg-background/40 dark:bg-input/20 border border-border rounded-lg p-8 text-center">
-      <div className="text-5xl mb-4">{icon}</div>
-      <h3 className="text-xl font-semibold mb-2">{title}</h3>
-      {description && <p className="text-sm text-muted-foreground">{description}</p>}
-      {action && <div className="mt-4">{action}</div>}
+    <div
+      className={cn(
+        'flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card px-6 py-12 text-center',
+        className
+      )}
+    >
+      <div
+        className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-full bg-muted text-muted-foreground"
+        aria-hidden="true"
+      >
+        {icon || <Inbox className="h-6 w-6" />}
+      </div>
+      <h3 className="text-lg font-semibold text-foreground">{title}</h3>
+      {description && <p className="mt-2 max-w-md text-sm text-muted-foreground">{description}</p>}
+      {action && <div className="mt-5">{action}</div>}
     </div>
   );
 };

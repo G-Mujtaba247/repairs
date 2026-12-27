@@ -2,9 +2,13 @@ import React, { useEffect, useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Search, SlidersHorizontal, Star, Wrench, RotateCcw,
-  ChevronRight, Loader2, AlertCircle, X
+  ChevronRight, AlertCircle, X, CheckCircle2
 } from 'lucide-react';
 import WebLayout from '../layouts/WebLayout';
+import Badge from '../components/ui/Badge';
+import EmptyState from '../components/ui/EmptyState';
+import { Button } from '../components/ui/button';
+import { formatCurrency, pluralize } from '../lib/formatters';
 import { repairCategories } from '../resources/designSystem';
 
 // ── Constants ─────────────────────────────────────────────────────────────────
@@ -64,9 +68,10 @@ const TechnicianCard = ({ technician, onViewProfile }) => {
           <Wrench className="text-primary " size={48} />
         )}
         {technician.verificationStatus === 'verified' && (
-          <span className="absolute top-3 right-3 bg-primary text-background text-xs font-semibold px-2 py-0.5 rounded-full">
-            ✓ Verified
-          </span>
+          <Badge variant="default" className="absolute right-3 top-3 bg-primary text-primary-foreground shadow-sm">
+            <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+            Verified
+          </Badge>
         )}
       </div>
 
@@ -76,16 +81,16 @@ const TechnicianCard = ({ technician, onViewProfile }) => {
           <h3 className="font-bold text-foreground  text-lg leading-tight">
             {technician.userId?.name ?? 'Technician'}
           </h3>
-          <p className="text-sm text-muted-foreground ">
-            {technician.yearsExperience} years experience
+          <p className="text-sm text-muted-foreground">
+            {pluralize(technician.yearsExperience, 'year')} experience
           </p>
         </div>
 
         {/* Rating */}
         <div className="flex items-center gap-2">
           <StarRating rating={technician.rating} />
-          <span className="text-sm text-muted-foreground ">
-            {technician.rating?.toFixed(1)} ({technician.reviewCount} reviews)
+          <span className="text-sm text-muted-foreground">
+            {technician.rating?.toFixed(1)} ({pluralize(technician.reviewCount, 'review')})
           </span>
         </div>
 
@@ -115,18 +120,19 @@ const TechnicianCard = ({ technician, onViewProfile }) => {
 
         {/* Price */}
         {minPrice !== null && (
-          <p className="text-sm font-semibold text-foreground ">
-            From <span className="text-primary ">${minPrice}</span>
+          <p className="text-sm font-semibold text-foreground">
+            From <span className="text-primary">{formatCurrency(minPrice)}</span>
           </p>
         )}
 
         <button
+          type="button"
           onClick={() => onViewProfile(technician._id)}
-          className="w-full flex items-center justify-center gap-2 py-2.5 bg-primary hover:bg-primary/90 text-background font-semibold rounded-lg transition-colors text-sm mt-2"
+          className="mt-2 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 active:translate-y-px"
           aria-label={`View ${technician.userId?.name ?? 'technician'}'s profile`}
         >
-          View Profile
-          <ChevronRight size={15} />
+          View profile
+          <ChevronRight size={15} aria-hidden="true" />
         </button>
       </div>
     </article>
@@ -227,7 +233,7 @@ const FindTechnician = () => {
           </div>
           <button
             type="submit"
-            className="px-5 py-3 bg-primary hover:bg-primary/90 text-background font-semibold rounded-lg transition-colors text-sm"
+            className="min-h-11 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
           >
             Search
           </button>
@@ -235,16 +241,16 @@ const FindTechnician = () => {
             type="button"
             onClick={() => setShowFilters(v => !v)}
             aria-expanded={showFilters}
-            className={`flex items-center gap-2 px-4 py-3 rounded-lg border font-medium text-sm transition-colors ${
+            className={`flex min-h-11 items-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium transition-colors ${
               showFilters || hasActiveFilters
-                ? 'border-primary bg-primary/10  text-primary '
-                : 'border-border  bg-card  text-foreground  hover:border-primary'
+                ? 'border-primary bg-primary/10 text-primary'
+                : 'border-border bg-card text-foreground hover:border-primary'
             }`}
           >
-            <SlidersHorizontal size={15} />
-            Filters
+            <SlidersHorizontal size={15} aria-hidden="true" />
+            <span className="hidden sm:inline">Filters</span>
             {hasActiveFilters && (
-              <span className="bg-primary text-background text-xs rounded-full w-4 h-4 flex items-center justify-center">!</span>
+              <span className="flex h-4 w-4 items-center justify-center rounded-full bg-primary text-xs text-primary-foreground">!</span>
             )}
           </button>
         </form>
@@ -255,10 +261,11 @@ const FindTechnician = () => {
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {/* Category */}
               <div className="space-y-1.5">
-                <label className="text-sm font-medium text-foreground ">
+                <label htmlFor="filter-category" className="text-sm font-medium text-foreground">
                   Device category
                 </label>
                 <select
+                  id="filter-category"
                   value={filters.category}
                   onChange={e => handleFilterChange('category', e.target.value)}
                   className="w-full border border-border  rounded-lg px-3 py-2.5 bg-card  text-foreground  text-sm focus:outline-none focus:ring-2 focus:ring-ring"
@@ -272,10 +279,11 @@ const FindTechnician = () => {
 
               {/* Min rating */}
               <div className="space-y-1.5">
-                <label className="text-sm font-medium text-foreground ">
+                <label htmlFor="filter-rating" className="text-sm font-medium text-foreground">
                   Minimum rating
                 </label>
                 <select
+                  id="filter-rating"
                   value={filters.minRating}
                   onChange={e => handleFilterChange('minRating', parseFloat(e.target.value))}
                   className="w-full border border-border  rounded-lg px-3 py-2.5 bg-card  text-foreground  text-sm focus:outline-none focus:ring-2 focus:ring-ring"
@@ -288,10 +296,11 @@ const FindTechnician = () => {
 
               {/* Max price */}
               <div className="space-y-1.5">
-                <label className="text-sm font-medium text-foreground ">
+                <label htmlFor="filter-max-price" className="text-sm font-medium text-foreground">
                   Max price per service ($)
                 </label>
                 <input
+                  id="filter-max-price"
                   type="number"
                   min="0"
                   placeholder="e.g. 100"
@@ -317,25 +326,31 @@ const FindTechnician = () => {
         )}
 
         {/* Result info bar */}
-        <div className="flex items-center justify-between text-sm text-muted-foreground ">
+        <div className="flex items-center justify-between text-sm text-muted-foreground">
           <span>
-            {loading ? 'Searching…' : `${technicians.length} technician${technicians.length !== 1 ? 's' : ''} found`}
+            {loading ? 'Searching…' : `${pluralize(technicians.length, 'technician')} found`}
           </span>
           {hasActiveFilters && !loading && (
             <button
+              type="button"
               onClick={handleReset}
               className="flex items-center gap-1 text-primary hover:underline"
             >
-              <X size={12} /> Clear filters
+              <X size={12} aria-hidden="true" /> Clear filters
             </button>
           )}
         </div>
 
         {/* Error */}
         {error && (
-          <div className="flex items-start gap-3 bg-destructive/10  border border-destructive/30  text-destructive  rounded-xl p-4 text-sm" role="alert">
-            <AlertCircle size={18} className="shrink-0 mt-0.5" />
-            <span>{error}</span>
+          <div className="flex flex-col items-start justify-between gap-3 rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive sm:flex-row sm:items-center" role="alert">
+            <div className="flex items-start gap-2.5">
+              <AlertCircle size={18} className="mt-0.5 shrink-0" aria-hidden="true" />
+              <span>{error}</span>
+            </div>
+            <Button type="button" variant="outline" size="sm" onClick={() => fetchTechnicians(filters)}>
+              Try again
+            </Button>
           </div>
         )}
 
@@ -361,24 +376,17 @@ const FindTechnician = () => {
 
         {/* Empty state */}
         {!loading && technicians.length === 0 && !error && (
-          <div className="text-center py-20">
-            <div className="inline-flex items-center justify-center w-20 h-20 rounded-full bg-muted  mb-6">
-              <Search className="text-muted-foreground" size={32} />
-            </div>
-            <h3 className="text-xl font-semibold text-foreground  mb-2">
-              No technicians found
-            </h3>
-            <p className="text-muted-foreground  mb-6 max-w-sm mx-auto">
-              Try adjusting your filters or search term to find the right technician.
-            </p>
-            <button
-              onClick={handleReset}
-              className="inline-flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary/90 text-background font-semibold rounded-lg transition-colors"
-            >
-              <RotateCcw size={15} />
-              Clear all filters
-            </button>
-          </div>
+          <EmptyState
+            icon={<Search className="h-6 w-6" />}
+            title="No technicians found"
+            description="Try adjusting your filters or search term to find the right technician."
+            action={
+              <Button type="button" onClick={handleReset}>
+                <RotateCcw className="h-4 w-4" aria-hidden="true" />
+                Clear all filters
+              </Button>
+            }
+          />
         )}
 
       </div>

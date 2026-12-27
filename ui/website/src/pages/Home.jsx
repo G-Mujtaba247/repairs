@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
 import { toast } from 'sonner';
 import BookingForm from '../components/BookingForm';
@@ -62,6 +62,15 @@ const Home = () => {
     }
   };
 
+  useEffect(() => {
+    if (!showBookingForm) return undefined;
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setShowBookingForm(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showBookingForm]);
+
   const scrollToServices = () => {
     document.getElementById('services')?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -116,6 +125,7 @@ const Home = () => {
               {repairCategories.map((category) => (
                 <ServiceCard
                   key={category.id}
+                  categoryId={category.id}
                   icon={category.icon}
                   title={category.name}
                   description={category.description}

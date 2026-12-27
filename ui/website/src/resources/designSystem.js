@@ -148,10 +148,21 @@ export const repairPriorities = [
 ];
 
 export const bookingStatuses = [
-  { value: 'pending', label: 'Pending' },
-  { value: 'confirmed', label: 'Confirmed' },
-  { value: 'in_progress', label: 'In Progress' },
-  { value: 'completed', label: 'Completed' },
-  { value: 'cancelled', label: 'Cancelled' },
+  { value: 'pending', label: 'Pending', variant: 'secondary' },
+  { value: 'confirmed', label: 'Confirmed', variant: 'info' },
+  { value: 'accepted', label: 'Accepted', variant: 'info' },
+  { value: 'processing', label: 'Processing', variant: 'warning' },
+  { value: 'in_progress', label: 'In progress', variant: 'warning' },
+  { value: 'dispatched', label: 'Dispatched', variant: 'info' },
+  { value: 'completed', label: 'Completed', variant: 'success' },
+  { value: 'rejected', label: 'Rejected', variant: 'destructive' },
+  { value: 'cancelled', label: 'Cancelled', variant: 'destructive' },
 ];
+
+export const getBookingStatusMeta = (status) =>
+  bookingStatuses.find((item) => item.value === status) ?? {
+    value: status || 'pending',
+    label: status ? String(status).replace(/_/g, ' ') : 'Pending',
+    variant: 'secondary',
+  };
 

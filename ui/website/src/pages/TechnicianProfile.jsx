@@ -7,6 +7,7 @@ import {
 import { toast } from 'sonner';
 import { useAuth } from '../context/useAuth';
 import WebLayout from '../layouts/WebLayout';
+import { formatCurrency, formatTime, pluralize } from '../lib/formatters';
 
 // ── Star Rating ───────────────────────────────────────────────────────────────
 const StarRating = ({ rating, size = 16 }) => (
@@ -181,10 +182,11 @@ const TechnicianProfile = () => {
             {error || 'Technician not found'}
           </h2>
           <button
+            type="button"
             onClick={() => navigate('/find-technician')}
-            className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary/90 text-background rounded-lg font-semibold transition-colors"
+            className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-lg bg-primary px-5 py-2.5 font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            <ArrowLeft size={15} />
+            <ArrowLeft size={15} aria-hidden="true" />
             Back to search
           </button>
         </div>
@@ -231,8 +233,8 @@ const TechnicianProfile = () => {
                   </h1>
                   <div className="flex items-center gap-2 flex-wrap">
                     <StarRating rating={profile.rating} />
-                    <span className="text-sm text-muted-foreground ">
-                      {profile.rating?.toFixed(1)} ({profile.reviewCount} reviews)
+                    <span className="text-sm text-muted-foreground">
+                      {profile.rating?.toFixed(1)} ({pluralize(profile.reviewCount, 'review')})
                     </span>
                   </div>
                   {profile.verificationStatus === 'verified' && (
@@ -309,8 +311,8 @@ const TechnicianProfile = () => {
                   <div className="border-t border-border  px-5 pb-5 space-y-2">
                     {profile.availability.map((slot, i) => (
                       <div key={i} className="flex justify-between text-sm py-1.5 border-b border-border  last:border-0">
-                        <span className="font-medium text-foreground ">{slot.day}</span>
-                        <span className="text-muted-foreground ">{slot.from} – {slot.to}</span>
+                        <span className="font-medium text-foreground">{slot.day}</span>
+                        <span className="text-muted-foreground">{formatTime(slot.from)} – {formatTime(slot.to)}</span>
                       </div>
                     ))}
                   </div>
@@ -348,8 +350,8 @@ const TechnicianProfile = () => {
                               {service.category}
                             </p>
                           </div>
-                          <span className="font-bold text-primary  shrink-0">
-                            ${service.price}
+                          <span className="shrink-0 font-bold text-primary">
+                            {formatCurrency(service.price)}
                           </span>
                         </div>
                         {service.description && (
@@ -396,8 +398,8 @@ const TechnicianProfile = () => {
                 <h2 className="text-xl font-bold text-foreground ">
                   Book: {selectedService.name}
                 </h2>
-                <p className="text-sm text-muted-foreground ">
-                  with {profile.userId?.name} · <span className="font-semibold text-primary ">${selectedService.price}</span>
+                <p className="text-sm text-muted-foreground">
+                  with {profile.userId?.name} · <span className="font-semibold text-primary">{formatCurrency(selectedService.price)}</span>
                 </p>
               </div>
               <button
@@ -485,10 +487,10 @@ const TechnicianProfile = () => {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex-1 flex items-center justify-center gap-2 py-3 bg-primary hover:bg-primary/90 disabled:opacity-60 text-background font-semibold rounded-lg transition-colors"
+                  className="flex min-h-11 flex-1 items-center justify-center gap-2 rounded-lg bg-primary py-3 font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-60"
                 >
-                  {submitting ? <Loader2 size={16} className="animate-spin" /> : null}
-                  {submitting ? 'Booking…' : 'Confirm Booking'}
+                  {submitting ? <Loader2 size={16} className="animate-spin" aria-hidden="true" /> : null}
+                  {submitting ? 'Booking…' : 'Confirm booking'}
                 </button>
                 <button
                   type="button"

@@ -1,123 +1,136 @@
 import React, { useEffect, useState } from 'react';
-import { useParams, Link } from "react-router";
+import { Link, useParams } from 'react-router';
 import axios from 'axios';
-import WebLayout from "../layouts/WebLayout";
+import { ArrowLeft, Calendar, User } from 'lucide-react';
+import WebLayout from '../layouts/WebLayout';
 import { DETAIL_WEBPAGE } from '../resources/server_apis';
-import { Separator } from "@/components/ui/separator";
-import { Button } from "@/components/ui/button";
-import { Copy, Calendar, User } from "lucide-react";
-import Loading from "../components/Loading";
+import { Separator } from '@/components/ui/separator';
+import Skeleton from '@/components/ui/Skeleton';
 import NotFoundPage from '../components/NotFoundPage';
 import { brand } from '../data/siteContent';
+import { formatDate } from '../lib/formatters';
 
 const DynamicWebpage = () => {
-    const { slug } = useParams();
-    const [page, setPage] = useState(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
-    useEffect(() => {
-        const fetchPage = async () => {
-            try {
-                setLoading(true);
-                // Using the DETAIL_WEBPAGE endpoint. Assuming it needs the slug appended.
-                const response = await axios.get(`${DETAIL_WEBPAGE}/${slug}`);
+  const { slug } = useParams();
+  const [page, setPage] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
-                if (response.data.status == true) {
-                    setPage(response.data.webpage);
-                    // Dynamically set document title if available
-                    if (response.data.webpage.title) {
-                        document.title = `${response.data.webpage.title} | ${brand.name}`;
-                    }
-                } else {
-                    throw new Error("No data received");
-                }
-                setError(null);
-            } catch (err) {
-                console.error("Error fetching page:", err);
-                setError("Page not found or an error occurred.");
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        if (slug) {
-            fetchPage();
+  useEffect(() => {
+    let active = true;
+    const fetchPage = async () => {
+      setLoading(true);
+      setError(false);
+      try {
+        const response = await axios.get(`${DETAIL_WEBPAGE}/${slug}`);
+        if (response.data?.status === true && response.data.webpage) {
+          if (active) {
+            setPage(response.data.webpage);
+            document.title = response.data.webpage.title
+              ? `${response.data.webpage.title} | ${brand.name}`
+              : brand.name;
+          }
+        } else {
+          throw new Error('Page not found');
         }
-    }, [slug]);
+      } catch {
+        if (active) {
+          setError(true);
+          setPage(null);
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
 
-    if (loading) {
-        return (
-            <WebLayout>
-                <Loading />
-            </WebLayout>
-        )
-    }
+    if (slug) fetchPage();
+    return () => {
+      active = false;
+    };
+  }, [slug]);
 
-    if (error || !page) {
-        return (
-            <WebLayout>
-                <NotFoundPage />
-            </WebLayout>
-        )
-    }
-
+  if (loading) {
     return (
-        <WebLayout>
-            <div className="min-h-screen bg-background flex flex-col items-center py-12 sm:py-20">
-                <article className="container max-w-4xl px-4 animate-in fade-in slide-in-from-bottom-4 duration-700">
-                    {/* Header Section */}
-                    <div className="mb-8 space-y-4">
-                        <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-primary leading-tight">
-                            {page.title}
-                        </h1>
+      <WebLayout>
+        <div className="mx-auto max-w-4xl space-y-6 px-4 py-14 sm:py-20" aria-label="Loading page content">
+          <Skeleton className="h-4 w-28" />
+          <Skeleton className="h-12 w-3/4" />
+          <Skeleton className="h-4 w-48" />
+          <Separator />
+          <Skeleton className="h-4 w-full" />
+          <Skeleton className="h-4 w-11/12" />
+          <Skeleton className="h-4 w-4/5" />
+        </div>
+      </WebLayout>
+    );
+  }
 
-                        {/* Meta/Subtitle if available, purely decorative for now if not in API response */}
-                        <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground font-medium">
-                            {(page.updatedAt || page.createdAt) && (
-                                <div className="flex items-center gap-1">
-                                    <Calendar className="h-4 w-4" />
-                                    <time dateTime={page.updatedAt || page.createdAt}>
-                                        {new Date(page.updatedAt || page.createdAt).toLocaleDateString()}
-                                    </time>
-                                </div>
-                            )}
-                            {page.author && (
-                                <>
-                                    <span>•</span>
-                                    <div className="flex items-center gap-1">
-                                        <User className="h-4 w-4" />
-                                        <span>{page.author || "Admin"}</span>
-                                    </div>
-                                </>
-                            )}
-                        </div>
-                    </div>
+  if (error || !page) {
+    return (
+      <WebLayout>
+        <NotFoundPage />
+      </WebLayout>
+    );
+  }
 
-                    <Separator className="my-8" />
+  return (
+    <WebLayout>
+      <div className="flex flex-col items-center bg-background py-12 sm:py-16">
+        <article className="w-full max-w-4xl px-4 sm:px-6 lg:px-8">
+          <nav aria-label="Breadcrumb" className="mb-6">
+            <Link
+              to="/"
+              className="inline-flex min-h-10 items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              Back to home
+            </Link>
+          </nav>
 
-                    {/* Featured Image */}
-                    {page.featured_image && (
-                        <div className="mb-12 w-full overflow-hidden rounded-2xl shadow-sm border bg-muted aspect-video relative group">
-                            <img
-                                src={page.featured_image}
-                                alt={page.title || "Featured content"}
-                                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                            />
-                        </div>
-                    )}
+          <header className="mb-8 space-y-4">
+            <h1 className="text-3xl font-bold leading-tight tracking-tight text-foreground sm:text-4xl md:text-5xl">
+              {page.title}
+            </h1>
 
-                    {/* Main Content */}
-                    <div className="prose prose-zinc dark:prose-invert max-w-none text-foreground/90 leading-7 md:leading-8 text-lg">
-                        {/* 
-                           Display safe HTML content from the server.
-                           The content is expected to be rich text (p, ul, h2, etc.)
-                        */}
-                        <div dangerouslySetInnerHTML={{ __html: page.content || "<p>No content available.</p>" }} />
-                    </div>
-                </article>
+            <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
+              {(page.updatedAt || page.createdAt) && (
+                <div className="flex items-center gap-1.5">
+                  <Calendar className="h-4 w-4" aria-hidden="true" />
+                  <time dateTime={page.updatedAt || page.createdAt}>
+                    Updated {formatDate(page.updatedAt || page.createdAt)}
+                  </time>
+                </div>
+              )}
+              {page.author && (
+                <div className="flex items-center gap-1.5">
+                  <User className="h-4 w-4" aria-hidden="true" />
+                  <span>{page.author}</span>
+                </div>
+              )}
             </div>
-        </WebLayout>
-    )
-}
+          </header>
+
+          <Separator className="my-8" />
+
+          {page.featured_image && (
+            <div className="mb-10 aspect-video w-full overflow-hidden rounded-2xl border border-border bg-muted shadow-sm">
+              <img
+                src={page.featured_image}
+                alt={page.title || 'Featured image'}
+                className="h-full w-full object-cover"
+                loading="lazy"
+              />
+            </div>
+          )}
+
+          <div
+            className="prose prose-zinc dark:prose-invert max-w-none leading-7 text-foreground/90 md:text-lg md:leading-8"
+            dangerouslySetInnerHTML={{ __html: page.content || '<p>No content available.</p>' }}
+          />
+        </article>
+      </div>
+    </WebLayout>
+  );
+};
 
 export default DynamicWebpage;

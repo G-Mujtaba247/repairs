@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import axios from 'axios';
 import { ArrowRight, Search, Wrench } from 'lucide-react';
@@ -16,34 +16,28 @@ const About = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    let active = true;
-
-    const fetchAbout = async () => {
-      try {
-        const response = await axios.get(ABOUTUS_DETAIL);
-        const entry = response.data?.aboutUs?.[0];
-        if (!response.data?.status || !entry) {
-          throw new Error('About information is not available right now.');
-        }
-
-        if (active) {
-          setAbout(entry);
-          setFeatures(Array.isArray(entry.features) ? entry.features : []);
-        }
-      } catch (requestError) {
-        console.error('Error fetching About information:', requestError);
-        if (active) setError('Some company details could not be loaded. The available service information is shown below.');
-      } finally {
-        if (active) setLoading(false);
+  const fetchAbout = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const response = await axios.get(ABOUTUS_DETAIL);
+      const entry = response.data?.aboutUs?.[0];
+      if (!response.data?.status || !entry) {
+        throw new Error('About information is not available right now.');
       }
-    };
 
-    fetchAbout();
-    return () => {
-      active = false;
-    };
+      setAbout(entry);
+      setFeatures(Array.isArray(entry.features) ? entry.features : []);
+    } catch {
+      setError('Some company details could not be loaded. The available service information is shown below.');
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchAbout();
+  }, [fetchAbout]);
 
   return (
     <WebLayout>
@@ -67,9 +61,14 @@ const About = () => {
 
         <div className="mx-auto max-w-6xl space-y-14 px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
           {error && (
-            <Alert variant="destructive" role="status">
-              <AlertTitle>Company details unavailable</AlertTitle>
-              <AlertDescription>{error}</AlertDescription>
+            <Alert variant="destructive" role="status" className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <AlertTitle>Company details unavailable</AlertTitle>
+                <AlertDescription>{error}</AlertDescription>
+              </div>
+              <Button type="button" variant="outline" size="sm" onClick={fetchAbout} className="shrink-0">
+                Try again
+              </Button>
             </Alert>
           )}
 

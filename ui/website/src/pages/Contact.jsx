@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import WebLayout from '../layouts/WebLayout'
 import { Mail, Phone, MapPin, Send, CheckCircle2Icon, AlertCircle } from 'lucide-react'
 import { Button } from "@/components/ui/button"
@@ -52,26 +52,28 @@ const Contact = () => {
     const [contactError, setContactError] = useState('');
     const [categoryError, setCategoryError] = useState('');
 
-    useEffect(() => {
-        const fetchContactDetails = async () => {
-            try {
-                const response = await axios.get(CONTACTUS_DETAIL);
-                const details = response.data?.contactUs?.[0];
-                if (response.data?.status === true && details) {
-                    setContactUs(details);
-                    setFAQS(Array.isArray(details.faqs) ? details.faqs : []);
-                } else {
-                    throw new Error('Contact details are unavailable.');
-                }
-            } catch (error) {
-                console.error("Error fetching contact:", error);
-                setContactError('Contact details are temporarily unavailable. You can still submit a repair request.');
-            } finally {
-                setContactLoading(false);
+    const fetchContactDetails = useCallback(async () => {
+        setContactLoading(true);
+        setContactError('');
+        try {
+            const response = await axios.get(CONTACTUS_DETAIL);
+            const details = response.data?.contactUs?.[0];
+            if (response.data?.status === true && details) {
+                setContactUs(details);
+                setFAQS(Array.isArray(details.faqs) ? details.faqs : []);
+            } else {
+                throw new Error('Contact details are unavailable.');
             }
+        } catch {
+            setContactError('Contact details are temporarily unavailable. You can still submit a repair request.');
+        } finally {
+            setContactLoading(false);
         }
-        fetchContactDetails();
     }, []);
+
+    useEffect(() => {
+        fetchContactDetails();
+    }, [fetchContactDetails]);
 
     const handleSubmitBooking = async (data) => {
         if (!category) {
@@ -103,7 +105,6 @@ const Contact = () => {
                 throw new Error(response.data?.message || 'Unable to submit your repair request.');
             }
         } catch (error) {
-            console.error('Error submitting repair request:', error);
             const errorMessage = error.response?.data?.message || error.message || "Network error";
             toast.error(errorMessage);
         } finally {
@@ -115,12 +116,12 @@ const Contact = () => {
         <WebLayout>
             <div className="min-h-screen bg-background text-foreground">
                 {/* Banner Section */}
-                <section className="flex min-h-[280px] w-full items-center justify-center overflow-hidden bg-foreground px-4 py-14 text-background">
+                <section className="flex min-h-[260px] w-full items-center justify-center overflow-hidden bg-primary px-4 py-14 text-primary-foreground">
                     <div className="mx-auto max-w-3xl text-center">
-                        <h1 className="mb-4 text-4xl font-bold tracking-tight text-background sm:text-5xl">
+                        <h1 className="mb-4 text-4xl font-bold tracking-tight text-primary-foreground sm:text-5xl">
                             {contactContent.title}
                         </h1>
-                        <p className="mx-auto max-w-2xl text-lg text-background/80 sm:text-xl">
+                        <p className="mx-auto max-w-2xl text-lg text-primary-foreground/85 sm:text-xl">
                             {contactContent.description}
                         </p>
                     </div>
@@ -140,10 +141,17 @@ const Contact = () => {
 
                             <div className="space-y-6">
                                 {contactError && (
-                                    <Alert role="status">
-                                        <AlertCircle aria-hidden="true" />
-                                        <AlertTitle>Contact details unavailable</AlertTitle>
-                                        <AlertDescription>{contactError}</AlertDescription>
+                                    <Alert role="status" className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                                        <div className="flex items-start gap-2.5">
+                                            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                                            <div>
+                                                <AlertTitle>Contact details unavailable</AlertTitle>
+                                                <AlertDescription>{contactError}</AlertDescription>
+                                            </div>
+                                        </div>
+                                        <Button type="button" variant="outline" size="sm" onClick={fetchContactDetails} className="shrink-0">
+                                            Try again
+                                        </Button>
                                     </Alert>
                                 )}
                                 {contactLoading && (
@@ -273,8 +281,9 @@ const Contact = () => {
                                         />
                                         {errors.message && <p id="message-error" className="text-sm text-destructive" role="alert">{errors.message.message}</p>}
                                     </div>
-                                    <Button type="submit" className="min-h-11 w-full md:w-auto" disabled={loading}>
-                                        <Send className="mr-2 h-4 w-4" /> {contactContent.submitLabel}
+                                    <Button type="submit" className="min-h-11 w-full md:w-auto" loading={loading}>
+                                        {!loading && <Send className="mr-2 h-4 w-4" aria-hidden="true" />}
+                                        {loading ? 'Sending request…' : contactContent.submitLabel}
                                     </Button>
                                 </form>
                             </CardContent>

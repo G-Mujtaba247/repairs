@@ -23,7 +23,7 @@ const seedDatabase = async () => {
         // Seed Repairers
         const repairers = [
             {
-                name: "Sarah Johnson",
+                name: "Daniel Carter",
                 email: "sarah@repairsexpert.com",
                 phone: "+1 (555) 123-4567",
                 specialty: "Mobile Phone Repairs",
@@ -32,7 +32,7 @@ const seedDatabase = async () => {
                 rating: 4.9
             },
             {
-                name: "Michael Chen",
+                name: "Maya Patel",
                 email: "michael@repairsexpert.com",
                 phone: "+1 (555) 234-5678",
                 specialty: "Laptop & Computer Repairs",
@@ -41,7 +41,7 @@ const seedDatabase = async () => {
                 rating: 4.8
             },
             {
-                name: "Emily Davis",
+                name: "Jordan Kim",
                 email: "emily@repairsexpert.com",
                 phone: "+1 (555) 345-6789",
                 specialty: "Home Appliance Repairs",
@@ -50,7 +50,7 @@ const seedDatabase = async () => {
                 rating: 4.7
             },
             {
-                name: "David Wilson",
+                name: "Elena Rivera",
                 email: "david@repairsexpert.com",
                 phone: "+1 (555) 456-7890",
                 specialty: "Tablet & Smart Device Repairs",
